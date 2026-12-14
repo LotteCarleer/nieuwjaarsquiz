@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Laatste Ronde</title>
+<meta name="description" content="Een live oudejaarsquiz voor een groep vrienden: het grote scherm toont de vragen, en iedereen checkt in en antwoordt op zijn eigen telefoon. Acht rondes rond een klok die naar middernacht tikt, met meerkeuze, emoji-films, hints, jaartallen, schattingen en wazige groepsfoto's. De stand blijft geheim tot de finale, waar de winnaar met vuurpijlen bekend wordt gemaakt. Art-deco gala-look in nachtblauw, goud en crèmekleurige tickets, zoals een tv-spelshow op oudejaarsavond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;0,6..96,900;1,6..96,700&family=Poiret+One&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#080b1c;--night2:#10163a;--line:#2b3570;--ink:#f4ecd8;--mute:#9ea6cc;--gold:#e0b34f;--gold2:#f3d68a;--paper:#f1e6cc;--pink:#1b1626;--ice:#9cc9e8;--no:#c66a55;--disp:"Bodoni Moda",Didot,Georgia,serif;--deco:"Poiret One","Bodoni Moda",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#18205a 0%,#0c1130 50%,var(--night) 100%) fixed;color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--disp);line-height:1.02;margin:0;font-weight:900}
+button,input{font:inherit}
+button{cursor:pointer;border-radius:999px;min-height:44px;padding:10px 20px;font-weight:700;background:transparent;color:var(--ink);border:1px solid var(--gold)}
+button:hover:not(:disabled){background:rgba(224,179,79,.12)}
+button.solid{background:var(--gold);color:var(--pink)}
+button.solid:hover:not(:disabled){background:var(--gold2)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+input{font-size:18px;min-height:52px;padding:10px 16px;border-radius:14px;border:1px solid var(--gold);background:rgba(8,11,28,.6);color:var(--ink);width:100%}
+.hide{display:none!important}
+canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.top{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+
+<!-- ======================= HOST: LOBBY ======================= -->
+<style>
+.scr{position:relative;z-index:1;min-height:calc(100vh - 72px);padding:clamp(20px,4vw,56px) clamp(16px,4vw,56px) 100px;max-width:1500px;margin:0 auto}
+#sLobby{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+@media(max-width:900px){#sLobby{grid-template-columns:minmax(0,1fr)}}
+.sun{position:absolute;left:-10%;top:-20%;width:80vmin;height:80vmin;background:repeating-conic-gradient(from 0deg,rgba(224,179,79,.10) 0 3deg,transparent 3deg 12deg);-webkit-mask:radial-gradient(circle,#000 0 30%,transparent 70%);mask:radial-gradient(circle,#000 0 30%,transparent 70%);pointer-events:none}
+.kick{font-family:var(--deco);font-size:clamp(20px,2.4vw,30px);color:var(--gold2);margin:0 0 10px}
+.title{font-size:clamp(64px,11vw,170px);letter-spacing:-.02em}
+.title em{display:block;font-style:italic;font-weight:700;color:var(--gold);padding-left:.6em}
+.how{font-size:clamp(18px,1.8vw,24px);max-width:30ch;margin:28px 0 0;color:var(--ink)}
+.how b{color:var(--gold2)}
+.lobbyR h2{font-family:var(--deco);font-weight:400;font-size:clamp(24px,2.4vw,34px);color:var(--gold2);margin-bottom:16px}
+.tickets{display:flex;flex-wrap:wrap;gap:14px}
+.tk{position:relative;background:var(--paper);color:var(--pink);border-radius:8px;padding:12px 26px 10px;min-width:150px;animation:drop .7s cubic-bezier(.2,1.4,.4,1)}
+.tk::before,.tk::after{content:"";position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#0d1230}
+.tk::before{left:-8px}.tk::after{right:-8px}
+.tk small{display:block;font-family:var(--deco);font-size:13px;border-bottom:1px dashed rgba(27,22,38,.35);padding-bottom:3px;margin-bottom:4px}
+.tk b{font-family:var(--disp);font-size:26px;line-height:1.1;overflow-wrap:anywhere}
+.tk.off{opacity:.45}
+@keyframes drop{from{transform:translateY(-40px) rotate(-6deg);opacity:0}}
+.join{display:flex;gap:22px;align-items:center;background:var(--paper);color:var(--pink);border-radius:12px;padding:18px 22px;margin-bottom:28px;max-width:560px}
+.join p{margin:0;font-size:16px}.join b{display:block;font-size:20px;overflow-wrap:anywhere}
+#qr{flex:none;width:clamp(110px,12vw,160px)}#qr svg{width:100%;height:auto;display:block}
+#code{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(40px,4.4vw,64px);letter-spacing:.12em;line-height:1.1}
+.empty{color:var(--mute);font-size:18px;border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center}
+</style>
+<main id="host">
+<section id="sLobby" class="scr">
+  <div class="sun"></div>
+  <div class="top">
+    <p class="kick">Oudejaarsavond 2026</p>
+    <h1 class="title">De Laatste<em>Ronde</em></h1>
+    <p class="how">Pak je telefoon, scan de code en check in met je naam. Je ticket verschijnt hier zodra je binnen bent.</p>
+  </div>
+  <div class="lobbyR top">
+    <div class="join"><div id="qr"></div><div><p>Scan de code of surf naar</p><b id="joinUrl"></b><p>en vul deze code in:</p><span id="code">····</span></div></div>
+    <h2 id="lobbyH">Ingecheckt</h2>
+    <div class="tickets" id="tickets"></div>
+  </div>
+</section>
+
+<!-- ======================= HOST: PROGRAMMA ======================= -->
+<style>
+#sOver{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
+@media(max-width:900px){#sOver{grid-template-columns:minmax(0,1fr)}}
+.clock{width:100%;max-width:560px;margin:auto;display:block}
+.clock .num{font-family:var(--disp);font-weight:700;fill:var(--mute)}
+.clock .num.r{fill:var(--gold2)}
+.clock .hand{transition:transform 1.4s cubic-bezier(.5,1.6,.4,1);transform-origin:0 0}
+#sOver h2{font-size:clamp(40px,5vw,72px);margin-bottom:22px}
+#sOver h2 em{font-weight:700;color:var(--gold)}
+.prog{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.prog li{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:clamp(18px,1.8vw,24px);animation:rise .6s both}
+.prog li span{font-family:var(--disp);font-weight:700;color:var(--gold);text-align:right}
+.prog li.now{color:var(--gold2)}
+.prog li.done{opacity:.4}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+</style>
+<section id="sOver" class="scr hide">
+  <div id="clockBig"></div>
+  <div><h2>Het <em>programma</em></h2><ol class="prog" id="prog"></ol></div>
+</section>
+
+<!-- ======================= HOST: RONDE-INTRO ======================= -->
+<style>
+#sRound{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,80px);align-items:center}
+@media(max-width:900px){#sRound{grid-template-columns:minmax(0,1fr)}}
+#rHour{font-family:var(--deco);color:var(--gold2);font-size:clamp(22px,2.4vw,32px);margin:0 0 8px}
+#rTitle{font-size:clamp(52px,8vw,120px);font-style:italic;font-weight:700}
+#rHow{font-size:clamp(19px,2vw,26px);max-width:34ch;margin:24px 0 0;color:var(--ink)}
+</style>
+<section id="sRound" class="scr hide">
+  <div id="clockSm"></div>
+  <div><p id="rHour"></p><h2 id="rTitle"></h2><p id="rHow"></p></div>
+</section>
+
+<!-- ======================= HOST: VRAAG ======================= -->
+<style>
+#sQ{display:flex;flex-direction:column;gap:22px}
+.qmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-family:var(--deco);font-size:clamp(18px,1.8vw,24px);color:var(--gold2)}
+#qText{font-size:clamp(34px,4.6vw,72px);font-weight:900;max-width:32ch}
+#qText.emoji{font-family:"Instrument Sans";font-size:clamp(80px,13vw,180px);letter-spacing:.06em;max-width:none}
+#qPts{align-self:flex-start;font-family:var(--deco);font-size:20px;color:var(--ice);border:1px solid var(--ice);border-radius:999px;padding:2px 16px}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;border:1px solid var(--line);background:rgba(16,22,58,.7);border-radius:18px;padding:16px 22px;font-size:clamp(20px,2.2vw,30px);font-weight:600;transition:.5s}
+.opt i{font-family:var(--disp);font-style:normal;font-weight:900;color:var(--gold);font-size:1.2em}
+.opt.right{background:var(--paper);color:var(--pink);border-color:var(--paper);transform:scale(1.02)}
+.opt.right i{color:#9a6a12}
+.opt.dim{opacity:.3}
+.opt .who{grid-column:2;font-size:15px;font-weight:600;opacity:.8}
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:900px}
+.clues li{font-size:clamp(20px,2.2vw,30px);padding:12px 0 12px 22px;border-left:3px solid var(--gold);animation:rise .5s both}
+.clues li b{font-family:var(--deco);color:var(--gold2);margin-right:10px;font-weight:400}
+.photo{display:flex;justify-content:center}
+.photo img{max-width:100%;max-height:56vh;border-radius:6px;border:10px solid var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.6);transform:rotate(-1.5deg);transition:filter 1s ease}
+.ans{background:var(--paper);color:var(--pink);border-radius:10px;padding:18px 26px;align-self:flex-start;max-width:900px;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.ans b{font-family:var(--disp);font-size:clamp(28px,3.4vw,48px);display:block;line-height:1.1}
+.ans small{display:block;font-size:17px;margin-top:6px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.wall{display:flex;flex-wrap:wrap;gap:10px}
+.card{border:1px solid var(--line);background:rgba(16,22,58,.75);border-radius:12px;padding:8px 14px;font-size:17px;cursor:pointer;min-height:44px;text-align:left;font-weight:400}
+.card b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.card.ok{background:var(--gold);color:var(--pink);border-color:var(--gold)}
+.card.ok b{color:var(--pink)}
+.wallHint{color:var(--mute);font-size:14px;margin:0}
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.strip span.lab{font-family:var(--deco);color:var(--mute);margin-right:6px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;border:1px solid var(--line);color:var(--mute);transition:.3s}
+.av.in{background:var(--gold);color:var(--pink);border-color:var(--gold);transform:scale(1.08)}
+.timer{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(1)}
+.timer.low i{background:var(--no)}
+</style>
+<section id="sQ" class="scr hide">
+  <div class="qmeta"><span id="qRound"></span><span id="qNum"></span></div>
+  <h2 id="qText"></h2>
+  <span id="qPts"></span>
+  <div class="photo hide" id="photoBox"><img id="photoImg" alt="Groepsfoto voor deze vraag"></div>
+  <ul class="clues" id="clues"></ul>
+  <div class="opts" id="opts"></div>
+  <div id="ansBox" class="ans hide"></div>
+  <p class="wallHint hide" id="wallHint">Tik op een antwoord om het goed of fout te keuren.</p>
+  <div class="wall" id="wall"></div>
+  <div class="strip" id="strip"></div>
+  <div class="timer" id="timer"><i id="timerBar"></i></div>
+</section>
+
+<!-- ======================= HOST: FINALE ======================= -->
+<style>
+#sFinal{position:fixed;inset:0;z-index:30;background:radial-gradient(100% 70% at 50% 100%,#141b4a 0%,#04061a 70%);padding:0;max-width:none;min-height:0;overflow:hidden}
+#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:24px}
+#cdNum{font-family:var(--disp);font-weight:900;font-size:clamp(140px,34vw,420px);line-height:.9;color:var(--gold2)}
+#cdNum.ny{font-size:clamp(90px,20vw,260px);font-style:italic;font-weight:700}
+#cdSub{font-family:var(--deco);font-size:clamp(24px,3vw,40px);color:var(--ink);margin:0}
+#lanes{position:absolute;left:4%;right:4%;bottom:90px;top:18%;display:flex;justify-content:space-around;gap:6px}
+.lane{flex:1;position:relative;max-width:150px}
+.rk{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition-property:bottom;transition-timing-function:cubic-bezier(.35,.1,.45,1)}
+.rk svg{width:30px;height:70px}
+.rk .lb{font-family:var(--disp);font-weight:900;font-size:clamp(16px,2vw,26px);white-space:nowrap;opacity:0;transition:.4s;order:-1;margin-bottom:6px}
+.rk .lb small{display:block;font-family:var(--deco);font-size:.7em;color:var(--gold2);font-weight:400}
+.rk.done svg{opacity:0}
+.rk.done .lb{opacity:1}
+.rk .fl{width:8px;height:22px;background:linear-gradient(var(--gold2),transparent);border-radius:50%;animation:fl .12s infinite alternate}
+.rk.done .fl{display:none}
+@keyframes fl{to{height:34px;opacity:.6}}
+#finTitle{position:absolute;top:4%;left:0;right:0;text-align:center;font-family:var(--deco);font-size:clamp(26px,3.4vw,48px);color:var(--gold2);margin:0}
+#champ{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#champ p{font-family:var(--deco);font-size:clamp(24px,3vw,40px);margin:0;color:var(--gold2)}
+#champ h2{font-size:clamp(70px,13vw,190px);font-style:italic;font-weight:700;animation:pop .9s cubic-bezier(.2,1.5,.4,1);text-shadow:0 0 40px rgba(243,214,138,.5)}
+#rank{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:rgba(4,6,26,.85)}
+#rank h2{font-size:clamp(40px,6vw,80px);margin-bottom:10px}
+#rank ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(560px,100%)}
+#rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);color:var(--pink);border-radius:8px;padding:10px 18px;font-size:20px;animation:rise .5s both}
+#rank li i{font-family:var(--disp);font-style:normal;font-weight:900}
+#rank li b{font-family:var(--disp);font-size:26px}
+.finBar{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+</style>
+<section id="sFinal" class="hide">
+  <canvas id="fw"></canvas>
+  <div class="fin" id="cd"><div id="cdNum">10</div><p id="cdSub">Klaar voor middernacht?</p></div>
+  <p id="finTitle" class="hide">Wie gaat het hoogst?</p>
+  <div id="lanes" class="hide"></div>
+  <div id="champ" class="hide"><p>Quizkampioen van 2026</p><h2 id="champName"></h2></div>
+  <div id="rank" class="hide"><h2>Eindstand</h2><ol id="rankList"></ol></div>
+  <div class="finBar">
+    <button id="fBack">← Terug</button>
+    <button id="fCount" class="solid">Start het aftellen</button>
+    <button id="fRockets" class="solid hide">En de winnaar is…</button>
+    <button id="fRank" class="hide">Toon eindstand</button>
+  </div>
+</section>
+
+<!-- ======================= HOST: BALK + INSTELLINGEN ======================= -->
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px clamp(12px,3vw,32px);background:rgba(8,11,28,.85);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+#bar .sp{flex:1}
+#conn{font-size:14px;color:var(--mute)}
+#conn i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--no);margin-right:6px}
+#conn.on i{background:#7bd88f}
+#set{position:fixed;inset:0;z-index:40;background:rgba(4,6,26,.8);display:flex;justify-content:flex-end}
+#set .pane{width:min(520px,100%);height:100%;overflow:auto;background:var(--night2);padding:26px;border-left:1px solid var(--gold)}
+#set h2{font-size:30px;margin-bottom:6px}
+#set h3{font-family:var(--deco);font-weight:400;font-size:22px;color:var(--gold2);margin:26px 0 6px}
+#set p{color:var(--mute);font-size:15px;margin:0 0 12px}
+.drop{display:block;border:1px dashed var(--gold);border-radius:14px;padding:16px;text-align:center;cursor:pointer;color:var(--gold2);font-weight:700}
+.drop input{display:none}
+.photos{display:grid;gap:10px;margin-top:12px}
+.ph{display:grid;grid-template-columns:80px minmax(0,1fr) 44px;gap:10px;align-items:start;background:rgba(8,11,28,.6);border-radius:12px;padding:8px}
+.ph img{width:80px;height:80px;object-fit:cover;border-radius:6px}
+.ph input{min-height:40px;font-size:16px;margin-bottom:6px;padding:6px 10px}
+.ph button{padding:0;min-height:44px}
+</style>
+<nav id="bar">
+  <button id="bPrev" aria-label="Vorige">←</button>
+  <button id="bNext" class="solid">Verder →</button>
+  <button id="bHint" class="hide">Volgende hint</button>
+  <button id="bTimer" class="hide">Timer 30 s</button>
+  <span class="sp"></span>
+  <span id="conn"><i></i>Verbinden…</span>
+  <button id="bFull">Volledig scherm</button>
+  <button id="bSet">Instellingen</button>
+</nav>
+<div id="set" class="hide">
+  <div class="pane">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Instellingen</h2><button id="setClose">Sluiten</button></div>
+    <h3>Fotoronde</h3>
+    <p>Kies foto's van de groep. Elke foto komt eerst wazig op het scherm en wordt scherper. Pas per foto de vraag aan en vul het antwoord in. De foto's blijven enkel in deze browser.</p>
+    <label class="drop">Foto's kiezen<input type="file" id="pFiles" accept="image/*" multiple></label>
+    <div class="photos" id="photos"></div>
+    <datalist id="presets"><option value="Waar werd deze foto genomen?"><option value="In welke maand was dit?"><option value="Wie nam deze foto?"><option value="Wat gebeurde er net hierna?"><option value="Welk feest was dit?"><option value="Wie ontbreekt op deze foto?"></datalist>
+    <h3>Nieuw spel</h3>
+    <p>Wist alle spelers, antwoorden en punten en gaat terug naar het begin.</p>
+    <button id="reset">Alles wissen</button>
+  </div>
+</div>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ================= INHOUD ================= */
+const ROUNDS=[
+ {id:'wereld',name:'Nieuwjaar rond de wereld',how:'Vier mogelijke antwoorden. Kies op je telefoon. Eén punt per juist antwoord.',kind:'mc',qs:[
+  {q:'Welk land viert als allereerste nieuwjaar?',o:['Nieuw-Zeeland','Japan','Kiribati','Australië'],a:2,x:'Het eiland Kiritimati ligt in tijdzone UTC+14.'},
+  {q:'Hoeveel druiven eten Spanjaarden bij de klokslagen van middernacht?',o:['7','10','12','20'],a:2,x:'Eén per klokslag, voor twaalf gelukkige maanden.'},
+  {q:'Hoe heet oudejaarsavond in Schotland?',o:['Hogmanay','Burns Night','Ceilidh','Samhain'],a:0},
+  {q:'Wat gooien Denen op oudejaar tegen de voordeur van vrienden?',o:['Sneeuwballen','Oude borden','Confetti','Rijst'],a:1,x:'Hoe meer scherven voor je deur, hoe meer vrienden je hebt.'},
+  {q:'Welke kleur dragen veel Brazilianen op oudejaar aan het strand?',o:['Rood','Wit','Geel','Groen'],a:1,x:'Wit staat voor vrede en een frisse start.'},
+  {q:'Wat eten Nederlanders traditioneel op oudejaarsavond?',o:['Wafels','Oliebollen','Pannenkoeken','Speculoos'],a:1},
+  {q:'In welke stad zakt om middernacht een grote lichtbal naar beneden?',o:['Londen','Sydney','New York','Las Vegas'],a:2,x:'Op Times Square, al sinds 1907.'},
+  {q:'Welk dier hoort bij het Chinese nieuwjaar van februari 2027?',o:['Paard','Draak','Geit','Haan'],a:2},
+  {q:'Welke dichter schreef de tekst van "Auld Lang Syne"?',o:['William Shakespeare','Robert Burns','Lord Byron','Walter Scott'],a:1}
+ ]},
+ {id:'emoji',name:'Emoji-cinema',how:'Welke film zie je? Typ de titel op je telefoon. Nederlandse of Engelse titel, allebei goed. Eén punt.',kind:'text',qs:[
+  {q:'🦁👑',ans:'The Lion King',acc:['the lion king','lion king','de leeuwenkoning','leeuwenkoning']},
+  {q:'🚢🧊💔',ans:'Titanic',acc:['titanic']},
+  {q:'❄️👸⛄',ans:'Frozen',acc:['frozen']},
+  {q:'🦖🏝️🚙',ans:'Jurassic Park',acc:['jurassic park']},
+  {q:'🏠🎈👴',ans:'Up',acc:['up']},
+  {q:'🐠🔍🌊',ans:'Finding Nemo',acc:['finding nemo','nemo','op zoek naar nemo']},
+  {q:'⚡👓🧙‍♂️',ans:'Harry Potter',acc:['harry potter']},
+  {q:'🏠🎄😱👦',ans:'Home Alone',acc:['home alone','alleen thuis']},
+  {q:'🐀👨‍🍳🇫🇷',ans:'Ratatouille',acc:['ratatouille']}
+ ]},
+ {id:'wnw',name:'Waar of niet waar',how:'Twee knoppen, één punt. Twijfel je? De joker kan ook hier.',kind:'mc',qs:[
+  {q:'2027 is een schrikkeljaar.',o:['Waar','Niet waar'],a:1,x:'Het volgende schrikkeljaar is 2028.'},
+  {q:'De maand januari is genoemd naar de Romeinse god Janus.',o:['Waar','Niet waar'],a:0,x:'Janus had twee gezichten: één kijkt terug, één vooruit.'},
+  {q:'De oude Romeinen begonnen hun jaar oorspronkelijk in maart.',o:['Waar','Niet waar'],a:0,x:'Daarom betekent september eigenlijk "de zevende maand".'},
+  {q:'Vuurwerk werd uitgevonden in China.',o:['Waar','Niet waar'],a:0},
+  {q:'In een fles champagne staat meer druk dan in een autoband.',o:['Waar','Niet waar'],a:0,x:'Zo\'n 5 à 6 bar, tegenover ruim 2 bar in een autoband.'},
+  {q:'Spaanse bubbels mogen ook "champagne" heten.',o:['Waar','Niet waar'],a:1,x:'Die naam is voorbehouden aan wijn uit de Champagnestreek.'},
+  {q:'In Frankrijk heet oudejaarsavond "la Saint-Sylvestre".',o:['Waar','Niet waar'],a:0},
+  {q:'1 januari is in België een wettelijke feestdag.',o:['Waar','Niet waar'],a:0}
+ ]},
+ {id:'wie',name:'Wie of wat ben ik?',how:'De hints komen één voor één. Juist na hint 1 is 4 punten waard, na hint 4 nog 1 punt. Pas je je antwoord aan, dan telt de hint van dat moment.',kind:'clue',qs:[
+  {clues:['Ik werd gebouwd voor een wereldtentoonstelling.','Ik stel een ijzerkristal voor, 165 miljard keer vergroot.','Ik besta uit negen grote bollen.','Je vindt me op de Heizel in Brussel.'],ans:'Het Atomium',acc:['atomium']},
+  {clues:['Ik ben geboren in 1945.','Mijn bijnaam verwijst naar een menseneter.','Ik won vijf keer de Tour de France.','Ik ben de bekendste Belgische wielrenner ooit.'],ans:'Eddy Merckx',acc:['eddy merckx','merckx']},
+  {clues:['Mijn kleuren komen van metaalzouten.','Ik werd in China uitgevonden.','Veel honden en katten hebben een hekel aan mij.','Om middernacht op 31 december kleur ik de lucht.'],ans:'Vuurwerk',acc:['vuurwerk','fireworks','vuurpijl']},
+  {clues:['Ik ben ongeveer een halve meter groot.','Ik heb meer dan duizend kostuums.','Ik sta op een straathoek in Brussel.','Ik doe de hele dag een plasje.'],ans:'Manneken Pis',acc:['manneken pis','manneken pis brussel','manneke pis']},
+  {clues:['Ik was eigenlijk bedoeld als tijdelijk bouwwerk.','Ik werd geopend in 1889.','Ik ben zo\'n 330 meter hoog.','Ik sta in Parijs.'],ans:'De Eiffeltoren',acc:['eiffeltoren','eiffel toren','tour eiffel','eiffel tower']}
+ ]},
+ {id:'jaar',name:'Raad het jaartal',how:'Typ een jaartal. Exact juist: 3 punten. Wie anders het dichtst zit: 1 punt.',kind:'num',mode:'jaar',qs:[
+  {q:'In welk jaar zette de eerste mens voet op de maan?',val:1969},
+  {q:'In welk jaar viel de Berlijnse Muur?',val:1989},
+  {q:'In welk jaar zonk de Titanic?',val:1912},
+  {q:'In welk jaar betaalden we voor het eerst met eurobiljetten en -munten?',val:2002},
+  {q:'In welk jaar kwam de allereerste iPhone op de markt?',val:2007},
+  {q:'In welk jaar werd België onafhankelijk?',val:1830}
+ ]},
+ {id:'schat',name:'Schatten',how:'Typ een getal. Niemand weet het precies: wie het dichtst zit, krijgt 2 punten.',kind:'num',mode:'close',qs:[
+  {q:'Hoeveel seconden telt een gewoon jaar (geen schrikkeljaar)?',val:31536000},
+  {q:'Hoeveel uur zit er tussen de eerste en de laatste plek op aarde die nieuwjaar viert?',val:26,x:'Van UTC+14 in Kiribati tot UTC−12 op Bakereiland.'},
+  {q:'Hoeveel duizend bubbels zitten er ongeveer in één glas champagne?',val:1000,x:'Zo\'n miljoen bubbels, volgens onderzoekers die ze tellen.'},
+  {q:'Hoeveel miljoen kilometer legt de aarde in één jaar af rond de zon?',val:940},
+  {q:'Hoeveel kilometer lang is de Belgische kust?',val:67}
+ ]},
+ {id:'foto',name:'De fotoronde',how:'Een foto van onszelf, eerst helemaal wazig. Hoe vroeger je juist antwoordt, hoe meer punten: 3, 2 of 1.',kind:'photo',qs:[]},
+ {id:'finale',name:'De middernachtvraag',how:'Eén laatste vraag voor dubbele punten. Daarna tellen we samen af naar 2027.',kind:'mc',pts:2,qs:[
+  {q:'Welke paus voerde in 1582 de kalender in waardoor we vandaag op 1 januari nieuwjaar vieren?',o:['Gregorius XIII','Johannes XXIII','Leo X','Pius V'],a:0,x:'Daarom heet ze de gregoriaanse kalender.'}
+ ]}
+];
+const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const BLUR=[36,20,9];
+
+/* ================= HULP ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(de|het|the|een|la|le|l)\b/g,' ').replace(/\s+/g,'');
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function match(v,acc){const a=norm(v);if(!a)return false;return acc.some(x=>{const b=norm(x);if(!b)return false;if(a===b)return true;const tol=b.length>=8?2:b.length>=5?1:0;if(lev(a,b)<=tol)return true;return b.length>=5&&a.includes(b)})}
+const num=v=>{const n=parseFloat(String(v).replace(/[\s.]/g,'').replace(',','.'));return isFinite(n)?n:null};
+const fmt=n=>Number(n).toLocaleString('nl-BE');
+const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+/* ================= VUURWERK ================= */
+const COLS=['#f3d68a','#e0b34f','#fff4dc','#9cc9e8','#f0a35e','#ffffff'];
+function Fireworks(cv,rate){
+  const cx=cv.getContext('2d');let parts=[],rockets=[],stars=[];
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const size=()=>{cv.width=innerWidth;cv.height=innerHeight;stars=Array.from({length:Math.round(innerWidth*innerHeight/8000)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height*.85,r:Math.random()*1.4+.2,p:Math.random()*6}))};
+  size();addEventListener('resize',size);
+  const burst=(x,y,n=90,col)=>{const c=col||COLS[Math.floor(Math.random()*COLS.length)];for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=.8+Math.random()*4.6;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70+Math.random()*50,c})}};
+  const launch=()=>rockets.push({x:cv.width*(.1+Math.random()*.8),y:cv.height,vy:-(7+Math.random()*4.5),ty:cv.height*(.1+Math.random()*.35)});
+  function frame(t){
+    cx.globalCompositeOperation='source-over';cx.clearRect(0,0,cv.width,cv.height);
+    for(const s of stars){cx.globalAlpha=.3+.35*Math.sin(t/800+s.p);cx.fillStyle='#fff';cx.fillRect(s.x,s.y,s.r,s.r)}
+    if(!still){
+      if(Math.random()<rate.v)launch();
+      cx.globalCompositeOperation='lighter';
+      rockets=rockets.filter(r=>{r.y+=r.vy;r.vy+=.08;cx.globalAlpha=1;cx.fillStyle='#f3d68a';cx.fillRect(r.x,r.y,2,7);if(r.y<=r.ty||r.vy>=0){burst(r.x,r.y);return false}return true});
+      parts=parts.filter(p=>p.l-->0);
+      for(const p of parts){p.vy+=.045;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.l/50);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,1.7,0,6.3);cx.fill()}
+    }
+    cx.globalAlpha=1;requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return{burst,launch,rate};
+}
+const sky=Fireworks($('sky'),{v:.008});
+
+const mode='host';
+const PREFIX='laatsteronde-2026-';
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+
+/* ================= GROOT SCHERM ================= */
+const Host=(()=>{
+  let H=load('lr-host',null);
+  const fresh=()=>({players:{},ans:{},ov:{},jk:{},pos:0,step:0,code:newCode()});
+  if(!H||!H.players)H=fresh();if(!H.code)H.code=newCode();
+  let photos=[],steps=[],live=new Set(),started=false,timerId=null;
+  const save=()=>store('lr-host',H);
+
+  function rounds(){return ROUNDS.map(r=>r.id==='foto'?{...r,qs:photos.map(p=>({q:p.q||'Wat zie je op deze foto?',ans:p.a||'',acc:p.a?[p.a]:[],photo:p.url,pid:p.id}))}:r).filter(r=>r.qs.length)}
+  function build(){
+    const R=rounds();steps=[{ph:'lobby'},{ph:'over'}];
+    R.forEach((r,ri)=>{steps.push({ph:'round',r,ri});r.qs.forEach((q,qi)=>{const k=r.id==='foto'?'f-'+q.pid:r.id+'-'+qi;steps.push({ph:'q',r,ri,q,qi,k});steps.push({ph:'rev',r,ri,q,qi,k})})});
+    steps.push({ph:'final'});
+    H.pos=Math.min(H.pos,steps.length-1);
+    return R;
+  }
+  const cur=()=>steps[H.pos]||steps[0];
+  const hourOf=(ri,n)=>12-n+1+ri;
+
+  /* ---------- punten ---------- */
+  function qOf(k){const s=steps.find(x=>x.k===k);return s?{q:s.q,r:s.r}:null}
+  function correct(k,pid){
+    const o=H.ov[k]&&H.ov[k][pid];if(o!==undefined)return o;
+    const f=qOf(k);if(!f)return false;const rec=H.ans[k][pid],{q,r}=f;
+    if(r.kind==='mc')return +rec.v===q.a;
+    if(r.kind==='num'){if(r.mode==='jaar'&&num(rec.v)===q.val)return true;return closest(k).has(pid)}
+    return match(rec.v,q.acc||[]);
+  }
+  function closest(k){
+    const f=qOf(k),all=H.ans[k]||{},d={};let best=Infinity;
+    for(const pid in all){const n=num(all[pid].v);if(n===null)continue;d[pid]=Math.abs(n-f.q.val);if(d[pid]<best)best=d[pid]}
+    return new Set(Object.keys(d).filter(p=>d[p]===best));
+  }
+  function pts(k,pid){
+    const rec=H.ans[k]&&H.ans[k][pid];if(!rec)return 0;
+    const f=qOf(k);if(!f)return 0;const {q,r}=f;
+    if(!correct(k,pid))return 0;
+    let p=1;
+    if(r.kind==='mc')p=r.pts||1;
+    else if(r.kind==='clue')p=4-Math.min(rec.st||0,3);
+    else if(r.kind==='photo')p=3-Math.min(rec.st||0,2);
+    else if(r.kind==='num'){if(r.mode==='jaar')p=num(rec.v)===q.val?3:1;else p=2}
+    return H.jk[pid]===k?p*2:p;
+  }
+  const total=pid=>Object.keys(H.ans).reduce((s,k)=>s+pts(k,pid),0);
+
+  /* ---------- presence naar telefoons ---------- */
+  function push(){
+    const c=cur();const s={ph:c.ph,v:H.pos};
+    if(c.r){s.rn=c.r.name;s.kind=c.r.kind;s.qn=(c.qi+1)+'/'+c.r.qs.length}
+    if(c.ph==='q'||c.ph==='rev'){
+      s.k=c.k;s.st=H.step;
+      s.q=String(c.r.kind==='clue'?'Wie of wat ben ik?':c.q.q).slice(0,300);
+      if(c.q.o)s.o=c.q.o;
+      s.emoji=c.r.id==='emoji'?1:0;
+    }
+    if(c.ph==='rev'){
+      s.ca=String(answerText(c)).slice(0,200);
+      const res={};for(const pid in (H.ans[c.k]||{}))res[pid]=pts(c.k,pid);s.res=res;
+    }
+    lastS=s;broadcast({t:'state',s});
+  }
+
+  /* ---------- schermen ---------- */
+  const SCR=['sLobby','sOver','sRound','sQ','sFinal'];
+  function show(id){SCR.forEach(s=>$(s).classList.toggle('hide',s!==id))}
+  function clockSVG(R,act){
+    const n=R.length,first=12-n+1;let t='';
+    for(let h=1;h<=12;h++){const a=(h*30-90)*Math.PI/180,isR=h>=first,big=isR?20:14;
+      t+=`<line x1="${Math.cos(a)*88}" y1="${Math.sin(a)*88}" x2="${Math.cos(a)*96}" y2="${Math.sin(a)*96}" stroke="${isR?'#e0b34f':'#2b3570'}" stroke-width="${isR?3:1.5}"/>`;
+      t+=`<text class="num${isR?' r':''}" x="${Math.cos(a)*72}" y="${Math.sin(a)*72+big*.35}" text-anchor="middle" font-size="${big*.62}">${ROMAN[h]}</text>`;
+      if(isR&&act!==undefined&&h-first<act)t+=`<circle cx="${Math.cos(a)*104}" cy="${Math.sin(a)*104}" r="3" fill="#e0b34f"/>`;}
+    for(let m=0;m<60;m++){if(m%5===0)continue;const a=m*6*Math.PI/180;t+=`<circle cx="${Math.cos(a)*93}" cy="${Math.sin(a)*93}" r=".8" fill="#2b3570"/>`}
+    const hr=act===undefined?first-1:first+act;const ang=(hr%12)*30;
+    return `<svg class="clock" viewBox="-115 -115 230 230" role="img" aria-label="Klok die naar middernacht tikt">
+      <circle r="110" fill="rgba(8,11,28,.6)" stroke="#e0b34f" stroke-width="1.5"/><circle r="100" fill="none" stroke="#2b3570"/>${t}
+      <g class="hand" style="transform:rotate(${ang}deg)"><path d="M-3 10 L0 -52 L3 10Z" fill="#f3d68a"/></g>
+      <g class="hand" style="transform:rotate(0deg)"><path d="M-2 12 L0 -84 L2 12Z" fill="#f4ecd8"/></g>
+      <circle r="5" fill="#e0b34f"/></svg>`;
+  }
+  function render(){
+    const R=build(),c=cur();stopTimer();
+    $('bPrev').disabled=H.pos===0;
+    $('bHint').classList.toggle('hide',!(c.ph==='q'&&(c.r.kind==='clue'||c.r.kind==='photo')));
+    $('bTimer').classList.toggle('hide',c.ph!=='q');
+    $('bNext').textContent={lobby:'Naar het programma →',over:'Start de quiz →',round:'Eerste vraag →',q:'Toon antwoord',rev:'Volgende →',final:'—'}[c.ph]||'Verder →';
+    if(c.ph==='rev'&&steps[H.pos+1]&&steps[H.pos+1].ph==='final')$('bNext').textContent='Naar middernacht →';
+    $('bar').classList.toggle('hide',c.ph==='final');
+    if(c.ph==='lobby'){show('sLobby');lobby()}
+    if(c.ph==='over'){show('sOver');
+      $('clockBig').innerHTML=clockSVG(R);
+      $('prog').innerHTML=R.map((r,i)=>`<li style="animation-delay:${i*.08}s"><span>${ROMAN[hourOf(i,R.length)]}</span>${esc(r.name)}</li>`).join('');}
+    if(c.ph==='round'){show('sRound');
+      $('clockSm').innerHTML=clockSVG(R,c.ri);
+      $('rHour').textContent=`Ronde ${c.ri+1} van ${R.length} · ${ROMAN[hourOf(c.ri,R.length)]} uur`;
+      $('rTitle').textContent=c.r.name;$('rHow').textContent=c.r.how;}
+    if(c.ph==='q'||c.ph==='rev'){show('sQ');question()}
+    if(c.ph==='final'){show('sFinal');finalReset()}
+    save();push();
+  }
+  function lobby(){
+    const list=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);
+    $('lobbyH').textContent=list.length?`Ingecheckt · ${list.filter(([p])=>live.has(p)).length}`:'Ingecheckt';
+    $('tickets').innerHTML=list.length?list.map(([pid,p])=>`<div class="tk${live.has(pid)?'':' off'}"><small>Ticket</small><b>${esc(p.name)}</b></div>`).join(''):'<div class="empty">Nog niemand. Wie checkt als eerste in?</div>';
+  }
+  function answerText(c){
+    const {q,r}=c;if(r.kind==='mc')return q.o[q.a];if(r.kind==='num')return fmt(q.val);return q.ans||'Keur zelf de antwoorden';
+  }
+  function question(){
+    const c=cur(),{q,r}=c,rev=c.ph==='rev';
+    $('qRound').textContent=r.name;$('qNum').textContent=`Vraag ${c.qi+1} van ${r.qs.length}`;
+    $('qText').textContent=r.kind==='clue'?'Wie of wat ben ik?':q.q;$('qText').className=r.id==='emoji'?'emoji':'';
+    let pl='';
+    if(r.kind==='mc')pl=(r.pts||1)===2?'Dubbele punten':'1 punt';
+    if(r.kind==='text')pl='1 punt';
+    if(r.kind==='clue')pl=`Nu ${4-Math.min(H.step,3)} punten waard`;
+    if(r.kind==='photo')pl=`Nu ${3-Math.min(H.step,2)} punten waard`;
+    if(r.kind==='num')pl=r.mode==='jaar'?'Exact: 3 punten · dichtst bij: 1':'Dichtst bij: 2 punten';
+    $('qPts').textContent=pl;$('qPts').classList.toggle('hide',rev);
+    $('photoBox').classList.toggle('hide',r.kind!=='photo');
+    if(r.kind==='photo'){$('photoImg').src=q.photo;$('photoImg').style.filter=rev?'none':`blur(${BLUR[Math.min(H.step,2)]}px)`}
+    const nC=r.kind==='clue'?(rev?q.clues.length:H.step+1):0;
+    $('clues').innerHTML=r.kind==='clue'?q.clues.slice(0,nC).map((t,i)=>`<li><b>Hint ${i+1}</b>${esc(t)}</li>`).join(''):'';
+    const A=H.ans[c.k]||{};
+    $('opts').innerHTML=r.kind==='mc'?q.o.map((o,i)=>{const who=rev?Object.keys(A).filter(p=>+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev?(i===q.a?' right':' dim'):''}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">${who}</span>`:''}</div>`}).join(''):'';
+    $('ansBox').classList.toggle('hide',!rev);
+    if(rev){const x=q.x?`<small>${esc(q.x)}</small>`:'';$('ansBox').innerHTML=`<b>${esc(answerText(c))}</b>${x}`;if(!question.popped||question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
+    wall();strip();
+  }
+  function wall(){
+    const c=cur();const rev=c.ph==='rev'&&c.r.kind!=='mc';
+    $('wallHint').classList.toggle('hide',!(rev&&c.r.kind!=='num'));
+    if(!rev){$('wall').innerHTML='';return}
+    const A=H.ans[c.k]||{};let ids=Object.keys(A);
+    if(c.r.kind==='num')ids.sort((a,b)=>Math.abs((num(A[a].v)??1e18)-c.q.val)-Math.abs((num(A[b].v)??1e18)-c.q.val));
+    $('wall').innerHTML=ids.length?ids.map(pid=>{const ok=correct(c.k,pid);const v=c.r.kind==='num'&&num(A[pid].v)!==null?fmt(num(A[pid].v)):A[pid].v;return `<button class="card${ok?' ok':''}" data-pid="${esc(pid)}"><b>${esc((H.players[pid]||{}).name||'?')}${H.jk[pid]===c.k?' · ×2':''}</b>${esc(v||'—')}</button>`}).join(''):'<p class="wallHint">Niemand heeft geantwoord.</p>';
+  }
+  $('wall').addEventListener('click',e=>{
+    const b=e.target.closest('.card');if(!b)return;const c=cur(),pid=b.dataset.pid;
+    const now=correct(c.k,pid);(H.ov[c.k]||(H.ov[c.k]={}))[pid]=!now;save();wall();push();
+  });
+  function strip(){
+    const c=cur();if(c.ph!=='q'&&c.ph!=='rev'){return}
+    const A=H.ans[c.k]||{};
+    const ids=Object.keys(H.players).filter(p=>live.has(p)||A[p]);
+    const n=Object.keys(A).length;
+    $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':''}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
+  }
+
+  /* ---------- timer ---------- */
+  function stopTimer(){clearInterval(timerId);timerId=null;$('timer').classList.remove('low');const b=$('timerBar');b.style.transition='none';b.style.transform='scaleX(1)';$('bTimer').textContent='Timer 30 s'}
+  $('bTimer').onclick=()=>{
+    if(timerId){stopTimer();return}
+    let left=30;const b=$('timerBar');b.style.transition='transform 1s linear';$('bTimer').textContent='Stop timer';
+    timerId=setInterval(()=>{left--;b.style.transform=`scaleX(${left/30})`;if(left<=5){$('timer').classList.add('low');beep(440,.08)}if(left<=0){clearInterval(timerId);timerId=null;beep(220,.6);$('bTimer').textContent='Timer 30 s'}},1000);
+  };
+
+  /* ---------- navigatie ---------- */
+  function go(d){
+    const c=cur();
+    if(d>0&&H.pos>=steps.length-1)return;
+    if(d<0&&H.pos<=0)return;
+    H.pos+=d;const n=cur();
+    if(n.ph==='q'&&d>0)H.step=0;
+    if(n.ph==='rev'&&d>0)beep(660,.15),setTimeout(()=>beep(990,.3),150);
+    render();
+  }
+  $('bNext').onclick=()=>go(1);$('bPrev').onclick=()=>go(-1);
+  $('bHint').onclick=()=>{const c=cur();if(c.ph!=='q')return;const max=c.r.kind==='clue'?3:2;if(H.step<max){H.step++;beep(600,.1);save();question();push()}};
+  $('bFull').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+  $('bSet').onclick=()=>$('set').classList.remove('hide');
+  $('setClose').onclick=()=>{$('set').classList.add('hide');render()};
+  let resetArm=false;
+  $('reset').onclick=()=>{if(!resetArm){resetArm=true;$('reset').textContent='Zeker? Klik nog eens';setTimeout(()=>{resetArm=false;$('reset').textContent='Alles wissen'},4000);return}H={...fresh(),code:H.code};save();resetArm=false;$('reset').textContent='Alles wissen';$('set').classList.add('hide');render()};
+  document.addEventListener('keydown',e=>{
+    if(mode!=='host'||!$('set').classList.contains('hide')||e.target.tagName==='INPUT')return;
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(cur().ph!=='final')go(1)}
+    if(e.key==='ArrowLeft'){if(cur().ph!=='final')go(-1)}
+    if(e.key==='h')$('bHint').click();if(e.key==='t')$('bTimer').click();
+  });
+
+  /* ---------- spelers via PeerJS ---------- */
+  let peer=null;const conns=new Set();let lastS=null;
+  function broadcast(m){for(const c of conns){try{if(c.open)c.send(m)}catch(e){}}}
+  function setConn(t,on){$('conn').className=on?'on':'';$('conn').innerHTML='<i></i>'+esc(t)}
+  function openPeer(){
+    if(!window.Peer){setConn('Verbindingsbibliotheek niet geladen',false);return}
+    setConn('Verbinden…',false);
+    try{peer=new Peer(PREFIX+H.code)}catch(e){setConn('Geen verbinding',false);return}
+    peer.on('open',()=>setConn('Live · code '+H.code,true));
+    peer.on('connection',c=>{
+      conns.add(c);
+      c.on('open',()=>{if(lastS)try{c.send({t:'state',s:lastS})}catch(e){}});
+      c.on('data',m=>handle(m,c));
+      const gone=()=>{conns.delete(c);refreshLive()};
+      c.on('close',gone);c.on('error',gone);
+    });
+    peer.on('disconnected',()=>{setConn('Opnieuw verbinden…',false);try{peer.reconnect()}catch(e){}});
+    peer.on('error',e=>{
+      const t=e&&e.type;
+      if(t==='unavailable-id'||t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'){
+        setConn(t==='unavailable-id'?'Code nog bezet, even geduld…':'Geen verbinding met de server, opnieuw proberen…',false);
+        try{peer.destroy()}catch(x){}setTimeout(openPeer,4000);
+      }
+    });
+  }
+  function refreshLive(){
+    const nl=new Set();for(const c of conns)if(c.open&&c.pid)nl.add(c.pid);
+    const changed=nl.size!==live.size||[...nl].some(x=>!live.has(x));live=nl;
+    if(changed){const c=cur();if(c.ph==='lobby')lobby();if(c.ph==='q')strip()}
+  }
+  function handle(m,conn){
+    if(!m||typeof m!=='object'||typeof m.pid!=='string')return;
+    const pid=m.pid.slice(0,40),c=cur();let dirty=false;
+    if(m.t==='hello'){
+      const name=String(m.name||'').trim().slice(0,20);if(!name)return;
+      conn.pid=pid;
+      if(!H.players[pid]){H.players[pid]={name,t:Date.now()};dirty=true;if(c.ph==='lobby'){beep(880,.1);sky.burst(innerWidth*(.55+Math.random()*.35),innerHeight*(.2+Math.random()*.3),60)}}
+      else if(H.players[pid].name!==name){H.players[pid].name=name;dirty=true}
+      if(lastS)try{conn.send({t:'state',s:lastS})}catch(e){}
+    }
+    if(m.t==='ans'&&conn.pid===pid&&c.ph==='q'&&m.k===c.k){
+      const v=String(m.v==null?'':m.v).slice(0,60);
+      const A=H.ans[c.k]||(H.ans[c.k]={});
+      if(!A[pid]||A[pid].v!==v){A[pid]={v,st:H.step};dirty=true}
+      if(m.j&&H.jk[pid]===undefined){H.jk[pid]=c.k;dirty=true}
+      if(!m.j&&H.jk[pid]===c.k){delete H.jk[pid];dirty=true}
+    }
+    if(dirty){save();if(c.ph==='lobby')lobby();if(c.ph==='q')strip()}
+    refreshLive();
+  }
+  function joinBox(){
+    $('code').textContent=H.code;
+    const web=location.protocol.startsWith('http');
+    const url=web?location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/')+'speel/?code='+H.code:'speel/index.html?code='+H.code;
+    $('joinUrl').textContent=web?(location.host+'/speel'):'speel/index.html';
+    try{if(window.qrcode&&web){const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}else $('qr').classList.add('hide')}catch(e){$('qr').classList.add('hide')}
+  }
+
+  /* ---------- foto's ---------- */
+  const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('laatste-ronde',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+  async function dbAll(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})}catch(e){return[]}}
+  async function dbPut(o){try{const d=await idb();d.transaction('p','readwrite').objectStore('p').put(o)}catch(e){}}
+  async function dbDel(id){try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
+  function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+  const PRE=['Waar werd deze foto genomen?','In welke maand was dit?','Wie nam deze foto?','Wat gebeurde er net hierna?','Welk feest was dit?'];
+  $('pFiles').addEventListener('change',async e=>{for(const f of e.target.files){const url=await shrink(f);if(!url)continue;const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),url,q:PRE[photos.length%PRE.length],a:'',t:Date.now()};photos.push(o);dbPut(o)}e.target.value='';drawPhotos()});
+  function drawPhotos(){$('photos').innerHTML=photos.map((p,i)=>`<div class="ph"><img src="${esc(p.url)}" alt="Foto ${i+1}"><div><input list="presets" data-k="q" data-i="${i}" value="${esc(p.q)}" aria-label="Vraag bij foto ${i+1}"><input data-k="a" data-i="${i}" value="${esc(p.a)}" placeholder="Antwoord" aria-label="Antwoord bij foto ${i+1}"></div><button data-del="${i}" aria-label="Verwijder foto">✕</button></div>`).join('')||'<p>Nog geen foto\'s. Zonder foto\'s wordt deze ronde overgeslagen.</p>'}
+  $('photos').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;photos[i][e.target.dataset.k]=e.target.value;dbPut(photos[i])});
+  $('photos').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;dbDel(photos[i].id);photos.splice(i,1);drawPhotos()});
+
+  /* ---------- finale ---------- */
+  const fw=Fireworks($('fw'),{v:0});let cdId=null,tids=[];
+  function finalReset(){
+    clearInterval(cdId);tids.forEach(clearTimeout);tids=[];fw.rate.v=0;
+    $('cd').classList.remove('hide');$('cdNum').className='';$('cdNum').textContent='10';$('cdSub').textContent='Klaar voor middernacht?';
+    ['finTitle','lanes','champ','rank','fRockets','fRank'].forEach(i=>$(i).classList.add('hide'));$('fCount').classList.remove('hide');
+  }
+  $('fBack').onclick=()=>go(-1);
+  $('fCount').onclick=()=>{
+    $('fCount').classList.add('hide');let n=10;$('cdNum').textContent=n;$('cdSub').textContent='Tel mee!';beep(520,.2);
+    cdId=setInterval(()=>{n--;if(n>0){$('cdNum').textContent=n;beep(520,.2);if(n<=3)fw.launch()}else{clearInterval(cdId);
+      $('cdNum').className='ny';$('cdNum').textContent='2027';$('cdSub').textContent='Gelukkig nieuwjaar!';beep(784,.3);setTimeout(()=>beep(1046,.7),250);
+      fw.rate.v=.14;for(let k=0;k<8;k++)fw.launch();
+      tids.push(setTimeout(()=>{fw.rate.v=.03;$('fRockets').classList.remove('hide')},6000));}},1000);
+  };
+  $('fRockets').onclick=()=>{
+    $('fRockets').classList.add('hide');$('cd').classList.add('hide');fw.rate.v=0;
+    const list=Object.entries(H.players).map(([pid,p])=>({name:p.name,s:total(pid)}));
+    if(!list.length){$('champName').textContent='Niemand';$('champ').classList.remove('hide');return}
+    const max=Math.max(1,...list.map(x=>x.s)),top=Math.max(...list.map(x=>x.s));
+    for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+    $('finTitle').classList.remove('hide');$('lanes').classList.remove('hide');
+    $('lanes').innerHTML=list.map((x,i)=>`<div class="lane"><div class="rk" id="rk${i}" style="bottom:0"><span class="lb"></span><svg viewBox="0 0 30 70" aria-hidden="true"><path d="M15 0 L24 18 L24 56 L6 56 L6 18Z" fill="#f1e6cc"/><path d="M15 0 L24 18 L6 18Z" fill="#e0b34f"/><rect x="6" y="30" width="18" height="5" fill="#e0b34f"/><path d="M6 44 L0 60 L6 56Z M24 44 L30 60 L24 56Z" fill="#e0b34f"/></svg><span class="fl"></span></div></div>`).join('');
+    beep(300,.5);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      list.forEach((x,i)=>{
+        const el=$('rk'+i),f=x.s/max,dur=1.6+7*f;
+        el.style.transitionDuration=dur+'s';el.style.bottom=(f*78)+'%';
+        tids.push(setTimeout(()=>{
+          el.classList.add('done');el.querySelector('.lb').innerHTML=`${esc(x.name)}<small>${x.s} ${x.s===1?'punt':'punten'}</small>`;
+          const r=el.getBoundingClientRect();fw.burst(r.left+r.width/2,r.top+r.height*.6,x.s===top?220:80,x.s===top?'#f3d68a':undefined);beep(x.s===top?880:500,.25);
+          if(x.s===top&&!$('champ').dataset.on){
+            $('champ').dataset.on=1;
+            tids.push(setTimeout(()=>{const w=list.filter(y=>y.s===top).map(y=>y.name);$('champName').textContent=w.join(' & ');$('champ').querySelector('p').textContent=w.length>1?'Gedeelde quizkampioenen van 2026':'Quizkampioen van 2026';$('champ').classList.remove('hide');$('finTitle').classList.add('hide');fw.rate.v=.12;for(let k=0;k<10;k++)fw.launch();$('fRank').classList.remove('hide');setTimeout(()=>beep(1046,.8),200)},1200));
+          }
+        },dur*1000+60));
+      });
+    }));
+    delete $('champ').dataset.on;
+  };
+  $('fRank').onclick=()=>{
+    $('champ').classList.add('hide');$('lanes').classList.add('hide');fw.rate.v=.02;
+    const l=Object.entries(H.players).map(([pid,p])=>({name:p.name,s:total(pid)})).sort((a,b)=>b.s-a.s);
+    $('rankList').innerHTML=l.map((x,i)=>`<li style="animation-delay:${i*.1}s"><i>${i+1}</i><span>${esc(x.name)}</span><b>${x.s}</b></li>`).join('');
+    $('rank').classList.remove('hide');$('fRank').classList.add('hide');
+  };
+
+  return{start(){
+    if(started){render();return}started=true;
+    render();
+    dbAll().then(r=>{photos=r.sort((a,b)=>a.t-b.t);drawPhotos();render()});
+    joinBox();openPeer();setInterval(push,15000);
+  }};
+})();
+
+let ac=null;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+Host.start();
+}
+</script>
+</body>
+</html>

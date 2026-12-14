@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Laatste Ronde · Speel mee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;0,6..96,900;1,6..96,700&family=Poiret+One&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#080b1c;--line:#2b3570;--ink:#f4ecd8;--mute:#9ea6cc;--gold:#e0b34f;--gold2:#f3d68a;--paper:#f1e6cc;--pink:#1b1626;--no:#c66a55;--disp:"Bodoni Moda",Didot,Georgia,serif;--deco:"Poiret One","Bodoni Moda",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#18205a 0%,#0c1130 55%,var(--night) 100%) fixed;color:var(--ink);font:17px/1.5 "Instrument Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h2{font-family:var(--disp);font-weight:900;line-height:1.02;margin:0;font-size:40px}
+h2 em{color:var(--gold);font-weight:700}
+button,input{font:inherit}
+button{cursor:pointer;border-radius:999px;min-height:48px;padding:10px 20px;font-weight:700;background:transparent;color:var(--ink);border:1px solid var(--gold)}
+button.solid{background:var(--gold);color:var(--pink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+input{font-size:18px;min-height:54px;padding:10px 16px;border-radius:14px;border:1px solid var(--gold);background:rgba(8,11,28,.6);color:var(--ink);width:100%}
+#code{text-transform:uppercase;letter-spacing:.3em;font-family:var(--disp);font-weight:900;font-size:26px}
+.hide{display:none!important}
+main{max-width:520px;margin:0 auto;padding:22px 18px 40px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+.brand{font-family:var(--disp);font-weight:900;font-size:24px}.brand em{color:var(--gold);font-weight:700}
+.pv{display:flex;flex-direction:column;gap:14px}
+.pv p{margin:0;color:var(--mute)}
+label{font-size:14px;color:var(--mute);margin-bottom:-8px}
+.ptk{background:var(--paper);color:var(--pink);border-radius:10px;padding:18px 24px;position:relative;animation:drop .7s cubic-bezier(.2,1.4,.4,1)}
+.ptk::before,.ptk::after{content:"";position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#0d1230}
+.ptk::before{left:-10px}.ptk::after{right:-10px}
+.ptk small{font-family:var(--deco);font-size:16px;display:block;border-bottom:1px dashed rgba(27,22,38,.35);padding-bottom:4px;margin-bottom:4px}
+.ptk b{display:block;font-family:var(--disp);font-size:36px;line-height:1.1;overflow-wrap:anywhere}
+@keyframes drop{from{transform:translateY(-30px) rotate(-5deg);opacity:0}}
+#pRound{font-family:var(--deco);color:var(--gold2);font-size:18px}
+#pQ{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.2;margin:0;color:var(--ink)}
+#pQ.emoji{font-family:"Instrument Sans";font-size:52px}
+.pbtns{display:grid;gap:10px}
+.pbtns button{border-radius:14px;min-height:64px;font-size:19px;text-align:left;padding:12px 18px;display:flex;gap:14px;align-items:center;border-color:var(--line);background:rgba(16,22,58,.75)}
+.pbtns button i{font-family:var(--disp);font-style:normal;font-weight:900;color:var(--gold);font-size:22px}
+.pbtns button.sel{background:var(--gold);color:var(--pink);border-color:var(--gold)}
+.pbtns button.sel i{color:var(--pink)}
+.free{display:flex;flex-direction:column;gap:10px}
+.joker{display:flex;align-items:center;gap:12px;border:1px dashed var(--gold);border-radius:14px;padding:10px 14px}
+.joker p{flex:1;font-size:15px}.joker p b{color:var(--ink)}
+.joker button.on{background:var(--gold);color:var(--pink)}
+.sent{font-family:var(--deco);font-size:20px;color:var(--gold2)}
+.res{font-family:var(--disp);font-size:52px;font-weight:900;line-height:1}
+.res.ok{color:var(--gold2)}.res.no{color:var(--no)}
+.note{font-size:14px;color:var(--mute)}
+#stat{font-size:14px;color:var(--gold2);min-height:20px;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">De Laatste <em>Ronde</em></div>
+  <p id="stat" role="status"></p>
+
+  <section class="pv" id="pJoin">
+    <h2>Check <em>in</em></h2>
+    <p>Vul je naam in en de code die op het grote scherm staat.</p>
+    <label for="pName">Je naam</label>
+    <input id="pName" maxlength="20" placeholder="Bv. Lotte" autocomplete="nickname">
+    <label for="code">Code van het scherm</label>
+    <input id="code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+    <button id="pGo" class="solid">Inchecken</button>
+  </section>
+
+  <section class="pv hide" id="pWait">
+    <div class="ptk"><small>Toegangsticket · 31 december</small><b id="pMe"></b></div>
+    <p id="pWaitTxt">Je bent ingecheckt. Kijk naar het grote scherm, de quiz begint zo.</p>
+    <button id="pRename">Naam of code wijzigen</button>
+  </section>
+
+  <section class="pv hide" id="pAsk">
+    <div id="pRound"></div>
+    <p id="pQ"></p>
+    <div class="pbtns" id="pOpts"></div>
+    <div class="free hide" id="pFree">
+      <input id="pIn" autocomplete="off" aria-label="Je antwoord">
+      <button id="pSend" class="solid">Verstuur</button>
+    </div>
+    <div class="joker" id="pJoker"><p><b>×2-joker</b><br>Eén keer per quiz: je punten voor deze vraag tellen dubbel.</p><button id="pJk">Inzetten</button></div>
+    <div class="sent hide" id="pSent"></div>
+  </section>
+
+  <section class="pv hide" id="pRes">
+    <div class="res" id="pResT"></div>
+    <p id="pResA"></p>
+    <p class="note">De stand blijft geheim tot middernacht.</p>
+  </section>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const PREFIX='laatsteronde-2026-';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ac=null;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+let me=load('lr-me',null);
+if(!me||!me.pid)me={pid:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',code:'',jk:null};
+const urlCode=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(urlCode)me.code=urlCode;
+const save=()=>store('lr-me',me);
+$('pName').value=me.name||'';$('code').value=me.code||'';
+
+let s=null,lastK=null,lastPh=null,lastV=null,useJ=false,sentFor=null,pending=null;
+let peer=null,conn=null,retry=null,joined=false;
+const V=['pJoin','pWait','pAsk','pRes'];
+const view=id=>V.forEach(v=>$(v).classList.toggle('hide',v!==id));
+const stat=t=>{$('stat').textContent=t||''};
+
+/* ---------- verbinding ---------- */
+function connect(){
+  clearTimeout(retry);
+  if(!window.Peer){stat('De verbinding kon niet laden. Herlaad de pagina.');return}
+  if(peer&&!peer.destroyed&&peer.open){dial();return}
+  if(peer)try{peer.destroy()}catch(e){}
+  stat('Verbinden…');
+  peer=new Peer();
+  peer.on('open',dial);
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{
+    if(e&&e.type==='peer-unavailable'){
+      if(!joined){stat('Code niet gevonden. Klopt de code op het scherm?');view('pJoin');return}
+      stat('Het grote scherm is even weg, opnieuw verbinden…');retry=setTimeout(dial,3000);return;
+    }
+    stat('Verbindingsprobleem, opnieuw proberen…');retry=setTimeout(connect,4000);
+  });
+}
+function dial(){
+  clearTimeout(retry);
+  if(!peer||!peer.open){connect();return}
+  try{if(conn)conn.close()}catch(e){}
+  const c=peer.connect(PREFIX+me.code,{reliable:true});conn=c;
+  c.on('open',()=>{
+    if(conn!==c)return;
+    joined=true;stat('');
+    c.send({t:'hello',pid:me.pid,name:me.name});
+    if(pending)c.send(pending);
+    draw(true);
+  });
+  c.on('data',m=>{if(conn!==c||!m||m.t!=='state'||!m.s)return;onState(m.s)});
+  c.on('close',()=>{if(conn!==c)return;stat('Verbinding kwijt, opnieuw verbinden…');retry=setTimeout(dial,2500)});
+  c.on('error',()=>{});
+}
+function send(m){if(conn&&conn.open){try{conn.send(m)}catch(e){}}}
+
+/* ---------- inchecken ---------- */
+$('pGo').onclick=()=>{
+  const n=$('pName').value.trim(),c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!n){$('pName').focus();return}
+  if(c.length!==4){$('code').focus();stat('De code heeft vier letters.');return}
+  const changed=c!==me.code;
+  me.name=n.slice(0,20);me.code=c;save();beep(880,.1);
+  if(changed){joined=false;s=null;}
+  view('pWait');$('pMe').textContent=me.name;$('pWaitTxt').textContent='Even verbinden met het grote scherm…';
+  if(changed||!conn||!conn.open)connect();else{send({t:'hello',pid:me.pid,name:me.name});draw(true)}
+};
+['pName','code'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('pGo').click()}));
+$('pRename').onclick=()=>{$('pName').value=me.name;$('code').value=me.code;view('pJoin');$('pName').focus()};
+
+/* ---------- tekenen ---------- */
+function onState(ns){s=ns;draw(false);lastK=s.k;lastPh=s.ph;lastV=s.v}
+function draw(force){
+  if(!me.name||!me.code){view('pJoin');return}
+  $('pMe').textContent=me.name;
+  if(!s||s.ph==='lobby'||s.ph==='over'||s.ph==='round'){
+    view('pWait');
+    $('pWaitTxt').textContent=!s?(joined?'Je bent ingecheckt. Kijk naar het grote scherm.':'Even verbinden met het grote scherm…'):s.ph==='round'?`Volgende ronde: ${s.rn}. Kijk naar het scherm!`:'Je bent ingecheckt. Kijk naar het grote scherm, de quiz begint zo.';
+    $('pRename').classList.toggle('hide',!!s&&s.ph!=='lobby');return;
+  }
+  if(s.ph==='final'){view('pWait');$('pWaitTxt').textContent='Kijk naar het grote scherm: we tellen af naar middernacht!';$('pRename').classList.add('hide');return}
+  if(s.ph==='q'){
+    if(force||lastK!==s.k||lastPh!=='q'){
+      if(lastK!==s.k){useJ=me.jk===s.k;sentFor=null;pending=null}
+      view('pAsk');
+      $('pRound').textContent=`${s.rn||''} · vraag ${s.qn||''}`;
+      $('pQ').textContent=s.q||'';$('pQ').className=s.emoji?'emoji':'';
+      const free=s.kind!=='mc';
+      $('pOpts').classList.toggle('hide',free);$('pFree').classList.toggle('hide',!free);
+      if(!free)$('pOpts').innerHTML=(s.o||[]).map((o,i)=>`<button data-i="${i}"${pending&&pending.v===String(i)?' class="sel"':''}><i>${'ABCD'[i]}</i>${esc(o)}</button>`).join('');
+      else if(lastK!==s.k){$('pIn').value='';$('pIn').inputMode=s.kind==='num'?'decimal':'text';$('pIn').placeholder=s.kind==='num'?'Typ een getal':'Typ je antwoord'}
+      $('pSent').classList.toggle('hide',sentFor!==s.k);
+      jokerUI();
+      if(lastK!==s.k)buzz(60);
+    }
+    return;
+  }
+  if(s.ph==='rev'){
+    view('pRes');
+    const r=s.res&&s.res[me.pid];
+    if(r===undefined){$('pResT').className='res';$('pResT').textContent='Geen antwoord';}
+    else if(r>0){$('pResT').className='res ok';$('pResT').textContent=`Juist! +${r}`;if(lastV!==s.v){beep(990,.2);buzz([40,40,40])}}
+    else{$('pResT').className='res no';$('pResT').textContent='Helaas';}
+    $('pResA').textContent='Het antwoord: '+(s.ca||'');
+  }
+}
+function jokerUI(){
+  const used=me.jk&&me.jk!==(s&&s.k);
+  $('pJoker').classList.toggle('hide',!!used);
+  $('pJk').textContent=useJ?'Ingezet ×2':'Inzetten';$('pJk').classList.toggle('on',useJ);
+}
+$('pJk').onclick=()=>{if(!s||(me.jk&&me.jk!==s.k))return;useJ=!useJ;if(sentFor===s.k&&pending)submit(pending.v);else{me.jk=useJ?s.k:null;save()}jokerUI()};
+function submit(v){
+  if(!s||s.ph!=='q')return;
+  me.jk=useJ?s.k:(me.jk===s.k?null:me.jk);save();
+  pending={t:'ans',pid:me.pid,k:s.k,v:String(v).slice(0,60),j:useJ?1:0};sentFor=s.k;
+  send(pending);
+  $('pSent').textContent=useJ?'Verstuurd, met joker. Je kan nog wijzigen.':'Verstuurd. Je kan nog wijzigen tot het antwoord op het scherm komt.';
+  $('pSent').classList.remove('hide');beep(700,.08);
+}
+$('pOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('pOpts').children].forEach(x=>x.classList.toggle('sel',x===b));submit(b.dataset.i)});
+$('pSend').onclick=()=>{const v=$('pIn').value.trim();if(!v){$('pIn').focus();return}submit(v)};
+$('pIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pSend').click()});
+
+/* ---------- start ---------- */
+if(me.name&&me.code){view('pWait');$('pMe').textContent=me.name;$('pWaitTxt').textContent='Even verbinden met het grote scherm…';connect()}
+else view('pJoin');
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me.name&&me.code&&(!conn||!conn.open))connect()});
+}
+</script>
+</body>
+</html>
