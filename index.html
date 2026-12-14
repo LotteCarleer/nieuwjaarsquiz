@@ -104,8 +104,9 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 #rHow{font-size:clamp(19px,2vw,26px);max-width:34ch;margin:24px 0 0;color:var(--ink)}
 </style>
 <section id="sRound" class="scr hide">
-  <div id="clockSm"></div>
-  <div><p id="rHour"></p><h2 id="rTitle"></h2><p id="rHow"></p></div>
+  <div class="sun spin"></div>
+  <div id="clockSm" class="top"></div>
+  <div class="top"><p id="rHour"></p><h2 id="rTitle"></h2><p id="rHow"></p></div>
 </section>
 
 <!-- ======================= HOST: VRAAG ======================= -->
@@ -170,6 +171,10 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <div class="qmeta"><span id="qRound"></span><span id="qNum"></span></div>
   <h2 id="qText"></h2>
   <span id="qPts"></span>
+  <div class="music hide" id="music">
+    <svg class="vinyl" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#0b0d1c"/><g fill="none" stroke="#262c55" stroke-width="1.2"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="48"/></g><path d="M100 4 A96 96 0 0 1 182 52" stroke="rgba(255,255,255,.18)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="34" fill="#e0b34f"/><circle cx="100" cy="100" r="30" fill="none" stroke="#f3d68a" stroke-width="1"/><text x="100" y="97" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#1b1626">Nieuwjaars</text><text x="100" y="110" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#1b1626">quiz · 2026</text><circle cx="100" cy="100" r="4" fill="#080b1c"/></svg>
+    <div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="musicMsg"></p></div>
+  </div>
   <div class="photo hide" id="photoBox"><img id="photoImg" alt="Groepsfoto voor deze vraag"></div>
   <ul class="clues" id="clues"></ul>
   <div class="opts" id="opts"></div>
@@ -178,6 +183,46 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <div class="wall" id="wall"></div>
   <div class="strip" id="strip"></div>
 </section>
+
+<!-- ======================= ANIMATIES ======================= -->
+<style>
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scr.enter>*:not(.sun){animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+.scr.enter>*:nth-child(2){animation-delay:.06s}.scr.enter>*:nth-child(3){animation-delay:.12s}.scr.enter>*:nth-child(4){animation-delay:.18s}.scr.enter>*:nth-child(5){animation-delay:.24s}
+.sun.spin{animation:spin 140s linear infinite;left:-25%;top:-35%;width:110vmin;height:110vmin}
+#sLobby .sun{animation:spin 200s linear infinite}
+.title em{background:linear-gradient(100deg,#c8942e 0%,var(--gold) 30%,#fff4d0 45%,var(--gold) 60%,#c8942e 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.w{display:inline-block;animation:wordin .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wordin{from{opacity:0;transform:translateY(.5em) rotate(3deg);filter:blur(8px)}}
+.em{display:inline-block;animation:emo .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes emo{from{opacity:0;transform:scale(.2) rotate(-25deg)}}
+.ch{display:inline-block;animation:drop2 .7s cubic-bezier(.2,1.5,.4,1) both;white-space:pre}
+@keyframes drop2{from{opacity:0;transform:translateY(-60px) rotate(-8deg)}}
+.opts>.opt{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.opts>.opt:nth-child(1){animation-delay:.35s}.opts>.opt:nth-child(2){animation-delay:.45s}.opts>.opt:nth-child(3){animation-delay:.55s}.opts>.opt:nth-child(4){animation-delay:.65s}.opts>.opt:nth-child(n+5){animation-delay:.75s}
+.opt.right{animation:glow 1.8s ease-in-out .3s 2 both}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(243,214,138,.35),0 0 50px rgba(243,214,138,.5)}}
+.wall>.card{animation:up .5s both}
+.wall>.card:nth-child(2){animation-delay:.05s}.wall>.card:nth-child(3){animation-delay:.1s}.wall>.card:nth-child(4){animation-delay:.15s}.wall>.card:nth-child(n+5){animation-delay:.2s}
+.av.new{animation:ding .7s cubic-bezier(.2,1.8,.4,1)}
+@keyframes ding{0%{transform:scale(.3)}60%{transform:scale(1.4)}100%{transform:scale(1.08)}}
+.tk{transition:transform .3s}.tk:nth-child(odd){transform:rotate(-1.5deg)}.tk:nth-child(even){transform:rotate(1.2deg)}
+#cdNum.tick{animation:tick .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes tick{from{transform:scale(1.9);opacity:0;filter:blur(10px)}}
+#tusT{animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(2.4) rotate(-6deg);opacity:0}}
+.music{display:flex;align-items:center;gap:clamp(20px,4vw,48px);justify-content:center;margin:2vh 0}
+.vinyl{width:clamp(150px,20vw,260px);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+.music.playing .vinyl{animation:spin 2.2s linear infinite}
+.eq{display:flex;align-items:flex-end;gap:6px;height:110px}
+.eq i{display:block;width:12px;height:12%;background:linear-gradient(var(--gold2),var(--gold));border-radius:3px;transition:height .3s}
+.music.playing .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(3n){animation-duration:.7s}.eq i:nth-child(3n+1){animation-duration:1.1s;animation-delay:-.3s}.eq i:nth-child(4n){animation-duration:.6s;animation-delay:-.5s}.eq i:nth-child(5n){animation-delay:-.2s}
+@keyframes eq{0%{height:10%}50%{height:90%}100%{height:35%}}
+#musicMsg{font-family:var(--deco);font-size:clamp(20px,2.2vw,30px);color:var(--gold2);margin:14px 0 0}
+</style>
 
 <!-- ======================= HOST: TUSSENSCHERM ======================= -->
 <style>
@@ -273,6 +318,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <button id="bPrev" aria-label="Vorige">←</button>
   <button id="bNext" class="solid">Verder →</button>
   <button id="bHint" class="hide">Volgende hint</button>
+  <button id="bMusic" class="hide">Speel opnieuw</button>
   <button id="bTimer" class="hide">Pauze</button>
   <span class="sp"></span>
   <span id="conn"><i></i>Verbinden…</span>
@@ -290,6 +336,9 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
     <h3>Foto's van de spelers</h3>
     <p>Een speler die niet meer meedoet, verwijder je met ✕, anders wacht de quiz op die speler. Deze foto verschijnt op het ticket en bij "Wie van ons…?" als iemand de meeste stemmen krijgt. Spelers kunnen ook zelf een foto kiezen bij het inchecken.</p>
     <div class="photos" id="pfaces"></div>
+    <h3>Muziekronde</h3>
+    <p>De fragmenten komen van Deezer. Lukt het laden niet, speel het nummer dan zelf af. Deze lijst is enkel voor jou:</p>
+    <ol id="songList" style="margin:0;padding-left:22px;color:var(--ink)"></ol>
     <h3>Nieuw spel</h3>
     <p>Wist alle spelers, antwoorden en punten en gaat terug naar het begin.</p>
     <button id="reset">Alles wissen</button>
@@ -345,6 +394,18 @@ const ROUNDS=[
   {clues:['Ik ben een Amerikaanse zangeres.','Ik ben geboren in 1989 en heb een album met die titel.','Mijn fans noemen zichzelf Swifties.','Mijn wereldtournee heette The Eras Tour.'],ans:'Taylor Swift',acc:['taylor swift','taylor']},
   {clues:['Ik ben een voetballer uit Argentinië.','Ik speelde bijna mijn hele carrière bij FC Barcelona.','Niemand won de Ballon d\'Or vaker dan ik.','In 2022 werd ik eindelijk wereldkampioen.'],ans:'Lionel Messi',acc:['messi','lionel messi','leo messi']},
   {clues:['Ik ben een klein standbeeldje in Brussel.','Ik ben maar ongeveer een halve meter groot.','Ik krijg regelmatig een ander kostuum aan.','Ik sta de hele dag te plassen.'],ans:'Manneken Pis',acc:['manneken pis','manneke pis','manneken']}
+ ]},
+ {id:'muziek',name:'Muziekquiz',music:1,how:'Je hoort een fragment van een bekend nummer. Wie zingt dit? Kies de juiste artiest op je telefoon. Eén punt.',kind:'mc',qs:[
+  {q:'Wie zingt dit?',song:'Dancing Queen',artist:'ABBA',o:['Boney M.','ABBA','Bee Gees','Blondie'],a:1,x:'Het nummer: Dancing Queen (1976)'},
+  {q:'Wie zingt dit?',song:'Alle kleuren',artist:'K3',o:['Spring','X!NK','K3','Samson & Gert'],a:2,x:'Het nummer: Alle kleuren (2000)'},
+  {q:'Wie zingt dit?',song:'Uptown Funk',artist:'Mark Ronson',o:['Pharrell Williams','Justin Timberlake','Jason Derulo','Mark Ronson & Bruno Mars'],a:3,x:'Het nummer: Uptown Funk (2014)'},
+  {q:'Wie zingt dit?',song:'Take On Me',artist:'a-ha',o:['a-ha','Duran Duran','Depeche Mode','Tears for Fears'],a:0,x:'Het nummer: Take On Me (1985)'},
+  {q:'Wie zingt dit?',song:'Are You With Me',artist:'Lost Frequencies',o:['Netsky','Kungs','Lost Frequencies','Robin Schulz'],a:2,x:'Het nummer: Are You With Me (2014), van een Brusselse dj'},
+  {q:'Wie zingt dit?',song:'I Wanna Dance with Somebody',artist:'Whitney Houston',o:['Madonna','Whitney Houston','Cyndi Lauper','Mariah Carey'],a:1,x:'Het nummer: I Wanna Dance with Somebody (1987)'},
+  {q:'Wie zingt dit?',song:'Get Lucky',artist:'Daft Punk',o:['Justice','Calvin Harris','Daft Punk','The Chemical Brothers'],a:2,x:'Het nummer: Get Lucky (2013)'},
+  {q:'Wie zingt dit?',song:'Bad Romance',artist:'Lady Gaga',o:['Katy Perry','Rihanna','Kesha','Lady Gaga'],a:3,x:'Het nummer: Bad Romance (2009)'},
+  {q:'Wie zingt dit?',song:'Bohemian Rhapsody',artist:'Queen',o:['Queen','The Beatles','Pink Floyd','Led Zeppelin'],a:0,x:'Het nummer: Bohemian Rhapsody (1975)'},
+  {q:'Wie zingt dit?',song:'Levitating',artist:'Dua Lipa',o:['Rita Ora','Ava Max','Dua Lipa','Anne-Marie'],a:2,x:'Het nummer: Levitating (2020)'}
  ]},
  {id:'ons',name:'Wie van ons…?',how:'Stem op je telefoon op een van de spelers. Jezelf kiezen mag ook. Wie stemt zoals de meerderheid, krijgt een punt. Pas op het einde zien we wie de meeste stemmen kreeg…',kind:'vote',qs:[
   {q:'Wie van ons stuurt om 3 uur \'s nachts een bericht waar die de volgende ochtend spijt van heeft?'},
@@ -494,7 +555,7 @@ const Host=(()=>{
       s.q=String(c.r.kind==='clue'?'Wie of wat ben ik?':c.q.q).slice(0,300);
       if(c.q.o)s.o=c.q.o;
       if(c.r.kind==='vote'){const ps=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);s.o=ps.map(x=>x[1].name);s.op=ps.map(x=>x[0])}
-      s.emoji=c.r.id==='emoji'?1:0;
+      s.emoji=c.r.id==='emoji'?1:0;s.music=c.r.music?1:0;
     }
     if(c.ph==='rev'){
       s.ca=String(answerText(c)).slice(0,200);
@@ -505,7 +566,8 @@ const Host=(()=>{
 
   /* ---------- schermen ---------- */
   const SCR=['sLobby','sOver','sRound','sQ','sTus','sFinal'];
-  function show(id){SCR.forEach(s=>$(s).classList.toggle('hide',s!==id))}
+  function show(id){SCR.forEach(s=>$(s).classList.toggle('hide',s!==id));const el=$(id);if(el.classList.contains('scr')){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}}
+  const seg=t=>{try{return [...new Intl.Segmenter('nl',{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){return [t]}};
   function clockSVG(R,act){
     const n=R.length,first=12-n+1;let t='';
     for(let h=1;h<=12;h++){const a=(h*30-90)*Math.PI/180,isR=h>=first,big=isR?20:14;
@@ -520,8 +582,31 @@ const Host=(()=>{
       <g class="hand" style="transform:rotate(0deg)"><path d="M-2 12 L0 -84 L2 12Z" fill="#f4ecd8"/></g>
       <circle r="5" fill="#e0b34f"/></svg>`;
   }
+  /* ---------- muziek (Deezer-previews) ---------- */
+  const music={au:null,tok:0};
+  function jsonp(url){return new Promise(res=>{const cb='dz'+Math.random().toString(36).slice(2);const sc=document.createElement('script');const t=setTimeout(()=>{done();res(null)},8000);function done(){clearTimeout(t);try{delete window[cb]}catch(e){}sc.remove()}window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();res(null)};sc.src=url+'&output=jsonp&callback='+cb;document.head.appendChild(sc)})}
+  const pv={};
+  async function preview(song,artist){
+    const key=song+'|'+artist;if(pv[key])return pv[key];
+    let d=await jsonp('https://api.deezer.com/search?q='+encodeURIComponent(`artist:"${artist}" track:"${song}"`));
+    let it=d&&Array.isArray(d.data)&&d.data.find(x=>x&&x.preview);
+    if(!it){d=await jsonp('https://api.deezer.com/search?q='+encodeURIComponent(song+' '+artist));it=d&&Array.isArray(d.data)&&d.data.find(x=>x&&x.preview)}
+    const u=it&&typeof it.preview==='string'&&/^https:\/\//.test(it.preview)?it.preview:null;
+    return u;
+  }
+  function stopSong(){music.tok++;if(music.au){try{music.au.pause()}catch(e){}music.au=null}$('music').classList.remove('playing')}
+  async function playSong(q){
+    stopSong();const tok=music.tok;$('musicMsg').textContent='Fragment laden…';
+    const url=await preview(q.song,q.artist);if(tok!==music.tok)return;
+    if(!url){$('musicMsg').textContent='Het fragment laadt niet. Speel het nummer zelf af (zie Instellingen).';return}
+    const au=new Audio(url);music.au=au;au.onended=()=>{if(music.au===au){$('music').classList.remove('playing');$('musicMsg').textContent='Einde van het fragment'}};
+    try{await au.play();if(tok!==music.tok){au.pause();return}$('music').classList.add('playing');$('musicMsg').textContent=cur().ph==='rev'?'Nog eens luisteren…':'Luister goed…'}
+    catch(e){$('musicMsg').textContent='Klik op "Speel opnieuw" om het fragment te starten.'}
+  }
+  $('bMusic').onclick=()=>{const c=cur();if(c.q&&c.r.music)playSong(c.q)};
   function render(){
-    const R=build(),c=cur();stopTimer();
+    const R=build(),c=cur();stopTimer();stopSong();
+    $('bMusic').classList.toggle('hide',!((c.ph==='q'||c.ph==='rev')&&c.r&&c.r.music));
     $('bPrev').disabled=H.pos===0;
     $('bHint').classList.toggle('hide',!(c.ph==='q'&&(c.r.kind==='clue'||c.r.kind==='photo')));
     clearTimeout(tusT);
@@ -539,13 +624,13 @@ const Host=(()=>{
     if(c.ph==='round'){show('sRound');
       $('clockSm').innerHTML=clockSVG(R,c.ri);
       $('rHour').textContent=`Ronde ${c.ri+1} van ${R.length} · ${ROMAN[hourOf(c.ri,R.length)]} uur`;
-      $('rTitle').textContent=c.r.name;$('rHow').textContent=c.r.how;}
+      $('rTitle').innerHTML=seg(c.r.name).map((ch,i)=>`<span class="ch" style="animation-delay:${.25+i*.04}s">${esc(ch)}</span>`).join('');$('rHow').textContent=c.r.how;}
     if(c.ph==='revintro'){show('sRound');
       $('clockSm').innerHTML=clockSVG(R,R.length-1);
       $('rHour').textContent='Vijf voor twaalf';
       $('rTitle').textContent='De antwoorden';
       $('rHow').textContent='Het moment van de waarheid: we overlopen alle vragen en tonen wie wat antwoordde. De stand blijft geheim tot middernacht.';}
-    if(c.ph==='q'||c.ph==='rev'){show('sQ');question();if(c.ph==='q'&&!paused)startTimer()}
+    if(c.ph==='q'||c.ph==='rev'){show('sQ');question();if(c.ph==='q'&&!paused)startTimer();if(c.r.music)playSong(c.q)}
     if(c.ph==='tus'){show('sTus');tus()}
     if(c.ph==='final'){show('sFinal');finalReset()}
     save();push();
@@ -563,7 +648,10 @@ const Host=(()=>{
   function question(){
     const c=cur(),{q,r}=c,rev=c.ph==='rev';
     $('qRound').textContent=(rev?'De antwoorden · ':'')+r.name;$('qNum').textContent=`Vraag ${c.qi+1} van ${r.qs.length}`;
-    $('qText').textContent=r.kind==='clue'?'Wie of wat ben ik?':q.q;$('qText').className=r.id==='emoji'?'emoji':'';
+    const qt=r.kind==='clue'?'Wie of wat ben ik?':q.q,qk=c.k+c.ph;
+    if($('qText').dataset.k!==qk){$('qText').dataset.k=qk;$('qText').className=r.id==='emoji'?'emoji':'';
+      $('qText').innerHTML=r.id==='emoji'?seg(qt).map((e,i)=>`<span class="em" style="animation-delay:${.2+i*.28}s">${esc(e)}</span>`).join(''):qt.split(/\s+/).map((w,i)=>`<span class="w" style="animation-delay:${i*.055}s">${esc(w)}</span>`).join(' ');}
+    $('music').classList.toggle('hide',!r.music);
     let pl='';
     if(r.kind==='mc')pl=(r.pts||1)===2?'Dubbele punten':'1 punt';
     if(r.kind==='text')pl='1 punt';
@@ -613,7 +701,10 @@ const Host=(()=>{
     const ids=Object.keys(H.players);
     const n=Object.keys(A).length;
     if(c.ph==='q')checkAll();
-    $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':''}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
+    if(strip.k!==c.k){strip.k=c.k;strip.seen=new Set(Object.keys(A))}
+    const fresh=Object.keys(A).filter(p=>!strip.seen.has(p));fresh.forEach(p=>strip.seen.add(p));
+    $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':''}${fresh.includes(p)?' new':''}" data-p="${esc(p)}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
+    fresh.forEach(p=>{const el=$('strip').querySelector(`[data-p="${CSS.escape(p)}"]`);if(el){const r=el.getBoundingClientRect();sky.burst(r.left+r.width/2,r.top+r.height/2,40,'#f3d68a');beep(1180,.08)}});
   }
 
   /* ---------- automatisch verder (zonder zichtbare timer) ---------- */
@@ -644,7 +735,8 @@ const Host=(()=>{
   function tus(){
     const c=cur(),nx=steps[H.pos+1];
     const why=TUS[H.tusWhy]||TUS.time;
-    $('tusT').textContent=why[0];
+    $('tusT').textContent=why[0];const tt=$('tusT');tt.style.animation='none';void tt.offsetWidth;tt.style.animation='';
+    if(H.tusWhy==='all'){sky.burst(innerWidth*.25,innerHeight*.3,110);setTimeout(()=>sky.burst(innerWidth*.75,innerHeight*.28,110),250)}
     $('tusS').textContent=nx&&nx.ph==='round'?`Einde van ${c.r.name}. Straks: ${nx.r.name}.`:nx&&nx.ph==='revintro'?'Dat was de laatste vraag!':why[1];
     const n=Object.keys(H.ans[c.k]||{}).length;
     $('tusN').textContent=`${n} ${n===1?'antwoord':'antwoorden'} binnen`;
@@ -676,6 +768,7 @@ const Host=(()=>{
   $('pfaces').addEventListener('click',e=>{const pid=e.target.dataset.rm;if(!pid||!H.players[pid])return;delete H.players[pid];for(const k in H.ans)delete H.ans[k][pid];delete H.jk[pid];save();drawFaces();render()});
   $('pfaces').addEventListener('change',async e=>{const pid=e.target.dataset.pid;const f=e.target.files[0];if(!pid||!f||!H.players[pid])return;const u=await square(f,280);if(!u)return;H.players[pid].img=u;H.players[pid].own=1;save();drawFaces();if(cur().ph==='lobby')lobby()});
   function square(file,n){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+  $('songList').innerHTML=(ROUNDS.find(r=>r.music)||{qs:[]}).qs.map(q=>`<li>${esc(q.artist)} – ${esc(q.song)}</li>`).join('');
   $('bSet').onclick=()=>{drawFaces();$('set').classList.remove('hide')};
   $('setClose').onclick=()=>{$('set').classList.add('hide');render()};
   let resetArm=false;
@@ -768,7 +861,7 @@ const Host=(()=>{
   $('fBack').onclick=()=>go(-1);
   $('fCount').onclick=()=>{
     $('fCount').classList.add('hide');let n=10;$('cdNum').textContent=n;$('cdSub').textContent='Tel mee!';beep(520,.2);
-    cdId=setInterval(()=>{n--;if(n>0){$('cdNum').textContent=n;beep(520,.2);if(n<=3)fw.launch()}else{clearInterval(cdId);
+    cdId=setInterval(()=>{n--;if(n>0){$('cdNum').textContent=n;const el=$('cdNum');el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick');beep(520,.2);if(n<=3)fw.launch()}else{clearInterval(cdId);
       $('cdNum').className='ny';$('cdNum').textContent='2027';$('cdSub').textContent='Gelukkig nieuwjaar!';beep(784,.3);setTimeout(()=>beep(1046,.7),250);
       fw.rate.v=.14;for(let k=0;k<8;k++)fw.launch();
       tids.push(setTimeout(()=>{fw.rate.v=.03;$('fRockets').classList.remove('hide')},6000));}},1000);
