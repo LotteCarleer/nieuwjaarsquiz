@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>De Laatste Ronde</title>
+<title>Nieuwjaarsquiz</title>
 <meta name="description" content="Een live oudejaarsquiz voor een groep vrienden: het grote scherm toont de vragen, en iedereen checkt in en antwoordt op zijn eigen telefoon. Acht rondes rond een klok die naar middernacht tikt, met meerkeuze, emoji-films, hints, jaartallen, schattingen en wazige groepsfoto's. De stand blijft geheim tot de finale, waar de winnaar met vuurpijlen bekend wordt gemaakt. Art-deco gala-look in nachtblauw, goud en crèmekleurige tickets, zoals een tv-spelshow op oudejaarsavond.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;0,6..96,900;1,6..96,700&family=Poiret+One&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <div class="sun"></div>
   <div class="top">
     <p class="kick">Oudejaarsavond 2026</p>
-    <h1 class="title">De Laatste<em>Ronde</em></h1>
+    <h1 class="title">Nieuwjaars<em>quiz</em></h1>
     <p class="how">Pak je telefoon, scan de code en check in met je naam. Je ticket verschijnt hier zodra je binnen bent.</p>
   </div>
   <div class="lobbyR top">
@@ -266,6 +266,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .pick{display:grid;place-items:center;min-height:44px;border:1px solid var(--gold);border-radius:999px;padding:0 14px;cursor:pointer;font-weight:700;align-self:center}
 .pick input{display:none}
 #pfaces .ph{grid-template-columns:80px minmax(0,1fr) auto}
+.pacts{display:flex;gap:6px;align-self:center}.pacts button{width:44px}
 </style>
 <nav id="bar">
   <button id="bPrev" aria-label="Vorige">←</button>
@@ -286,7 +287,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
     <div class="photos" id="photos"></div>
     <datalist id="presets"><option value="Waar werd deze foto genomen?"><option value="In welke maand was dit?"><option value="Wie nam deze foto?"><option value="Wat gebeurde er net hierna?"><option value="Welk feest was dit?"><option value="Wie ontbreekt op deze foto?"></datalist>
     <h3>Foto's van de spelers</h3>
-    <p>Deze foto verschijnt op het ticket en bij "Wie van ons…?" als iemand de meeste stemmen krijgt. Spelers kunnen ook zelf een foto kiezen bij het inchecken.</p>
+    <p>Een speler die niet meer meedoet, verwijder je met ✕, anders wacht de quiz op die speler. Deze foto verschijnt op het ticket en bij "Wie van ons…?" als iemand de meeste stemmen krijgt. Spelers kunnen ook zelf een foto kiezen bij het inchecken.</p>
     <div class="photos" id="pfaces"></div>
     <h3>Nieuw spel</h3>
     <p>Wist alle spelers, antwoorden en punten en gaat terug naar het begin.</p>
@@ -337,7 +338,7 @@ const ROUNDS=[
   {q:'Napoleon was opvallend klein voor zijn tijd.',o:['Echt','Verzonnen'],a:1,x:'Hij was gewoon gemiddeld groot.'},
   {q:'Een octopus heeft drie harten.',o:['Echt','Verzonnen'],a:0}
  ]},
- {id:'wie',name:'Wie ben ik?',how:'Vier hints, van moeilijk naar makkelijk. Hoe vroeger je het juist hebt, hoe meer punten: 4, 3, 2 of 1. Je mag je antwoord aanpassen.',kind:'clue',qs:[
+ {id:'wie',name:'Wie ben ik?',how:'Vier hints, van moeilijk naar makkelijk. Om de 20 seconden komt er een hint bij. Hoe vroeger je juist antwoordt, hoe meer punten: 4, 3, 2 of 1. Let op: verstuurd is verstuurd.',kind:'clue',qs:[
   {clues:['Ik ben een Belgische artiest en ik zing in het Frans.','Mijn echte naam is Paul Van Haver.','Mijn artiestennaam is het woord "maestro", met de lettergrepen omgedraaid.','Ik werd wereldberoemd met "Alors on danse" en "Papaoutai".'],ans:'Stromae',acc:['stromae','paul van haver']},
   {clues:['Ik ben een gele spons.','Ik woon in een ananas op de bodem van de zee.','Ik werk als kok in een hamburgerrestaurant.','Mijn beste vriend is een roze zeester die Patrick heet.'],ans:'SpongeBob',acc:['spongebob','spongebob squarepants','sponge bob']},
   {clues:['Ik ben een Amerikaanse zangeres.','Ik ben geboren in 1989 en heb een album met die titel.','Mijn fans noemen zichzelf Swifties.','Mijn wereldtournee heette The Eras Tour.'],ans:'Taylor Swift',acc:['taylor swift','taylor']},
@@ -364,9 +365,15 @@ const ROUNDS=[
  ]},
  {id:'foto',name:'De fotoronde',how:'Een foto van onszelf, eerst helemaal wazig. Hoe vroeger je juist antwoordt, hoe meer punten: 3, 2 of 1.',kind:'photo',qs:[]},
  {id:'fotos2',name:'Ons jaar in beeld',how:'Foto\'s uit ons jaar, met een vraag erbij. Kies het juiste antwoord op je telefoon. Eén punt.',kind:'mc',qs:[
-  {q:'Voorbeeldvraag: waar werd deze foto genomen?',img:DUMMY(1),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0},
-  {q:'Voorbeeldvraag: wie nam deze foto?',img:DUMMY(2),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:1},
-  {q:'Voorbeeldvraag: wat gebeurde er net hierna?',img:DUMMY(3),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:2}
+  {q:'Voorbeeldvraag 1: vraag bij deze foto volgt',img:DUMMY(1),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0},
+  {q:'Voorbeeldvraag 2: vraag bij deze foto volgt',img:DUMMY(2),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:1},
+  {q:'Voorbeeldvraag 3: vraag bij deze foto volgt',img:DUMMY(3),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:2},
+  {q:'Voorbeeldvraag 4: vraag bij deze foto volgt',img:DUMMY(4),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:3},
+  {q:'Voorbeeldvraag 5: vraag bij deze foto volgt',img:DUMMY(5),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0},
+  {q:'Voorbeeldvraag 6: vraag bij deze foto volgt',img:DUMMY(6),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:1},
+  {q:'Voorbeeldvraag 7: vraag bij deze foto volgt',img:DUMMY(7),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:2},
+  {q:'Voorbeeldvraag 8: vraag bij deze foto volgt',img:DUMMY(8),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:3},
+  {q:'Voorbeeldvraag 9: vraag bij deze foto volgt',img:DUMMY(9),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0}
  ]},
  {id:'finale',name:'De middernachtvraag',how:'Eén laatste vraag voor dubbele punten. Daarna overlopen we alle antwoorden en tellen we af naar 2027.',kind:'mc',pts:2,qs:[
   {q:'Welke paus voerde in 1582 de kalender in waardoor we vandaag op 1 januari nieuwjaar vieren?',o:['Gregorius XIII','Johannes XXIII','Leo X','Pius V'],a:0,x:'Daarom heet ze de gregoriaanse kalender.'}
@@ -602,7 +609,7 @@ const Host=(()=>{
   function strip(){
     const c=cur();if(c.ph!=='q'&&c.ph!=='rev'){return}
     const A=H.ans[c.k]||{};
-    const ids=Object.keys(H.players).filter(p=>live.has(p)||A[p]);
+    const ids=Object.keys(H.players);
     const n=Object.keys(A).length;
     if(c.ph==='q')checkAll();
     $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':''}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
@@ -612,20 +619,25 @@ const Host=(()=>{
   let tusT=null,paused=false,fwd=true,allT=null,autoT=null;
   const tLeft=0,tId=0;
   function stopTimer(){clearTimeout(autoT);autoT=null;clearTimeout(allT);allT=null}
+  const LIMIT=90,HINT=20;let qStart=0,qPos=-1;
   function startTimer(){
     stopTimer();const c=cur();if(c.ph!=='q')return;
+    if(qPos!==H.pos){qPos=H.pos;qStart=Date.now()}
+    if(c.r.kind==='draw')return;
+    const pos=H.pos,hinty=(c.r.kind==='clue'||c.r.kind==='photo')&&H.step<(c.r.kind==='clue'?3:2);
+    const left=Math.max(1000,qStart+LIMIT*1000-Date.now());
     autoT=setTimeout(()=>{
-      const n=cur();if(n!==c||paused)return;
-      if((c.r.kind==='clue'||c.r.kind==='photo')&&H.step<(c.r.kind==='clue'?3:2)){H.step++;beep(600,.12);save();question();startTimer();push();return}
+      if(H.pos!==pos||paused||cur().ph!=='q')return;
+      if(hinty&&Date.now()<qStart+LIMIT*1000-500){H.step++;beep(600,.12);save();question();startTimer();push();return}
       toTus('time');
-    },(c.r.kind==='draw'?90:40)*1000);
+    },hinty?Math.min(HINT*1000,left):left);
   }
   function toTus(why){const c=cur();if(c.ph!=='q')return;H.tusWhy=why;go(1)}
   function checkAll(){
     const c=cur();if(c.ph!=='q'||paused||allT)return;
-    const ids=[...live];if(!ids.length)return;
-    const A=H.ans[c.k]||{};
-    if(ids.every(p=>A[p])){allT=setTimeout(()=>{allT=null;if(cur()===c&&!paused)toTus('all')},900)}
+    const ids=Object.keys(H.players);if(!ids.length)return;
+    const A=H.ans[c.k]||{},pos=H.pos;
+    if(ids.every(p=>A[p])){allT=setTimeout(()=>{allT=null;if(H.pos===pos&&!paused&&cur().ph==='q')toTus('all')},900)}
   }
   const TUS={all:['Iedereen heeft geantwoord','Even pauze. Klaar? Dan gaan we verder.'],time:['Pennen neer!','Wie nog niet antwoordde, is te laat.']};
   function tus(){
@@ -658,8 +670,9 @@ const Host=(()=>{
   $('bFull').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
   function drawFaces(){
     const l=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);
-    $('pfaces').innerHTML=l.length?l.map(([pid,p])=>`<div class="ph">${face(p,'')||'<span class="noimg"></span>'}<div><b>${esc(p.name)}</b></div><label class="pick">Kies<input type="file" accept="image/*" data-pid="${esc(pid)}"></label></div>`).join(''):'<p>Nog niemand ingecheckt.</p>';
+    $('pfaces').innerHTML=l.length?l.map(([pid,p])=>`<div class="ph">${face(p,'')||'<span class="noimg"></span>'}<div><b>${esc(p.name)}</b></div><span class="pacts"><label class="pick">Foto<input type="file" accept="image/*" data-pid="${esc(pid)}"></label><button data-rm="${esc(pid)}" aria-label="Verwijder ${esc(p.name)}">✕</button></span></div>`).join(''):'<p>Nog niemand ingecheckt.</p>';
   }
+  $('pfaces').addEventListener('click',e=>{const pid=e.target.dataset.rm;if(!pid||!H.players[pid])return;delete H.players[pid];for(const k in H.ans)delete H.ans[k][pid];delete H.jk[pid];save();drawFaces();render()});
   $('pfaces').addEventListener('change',async e=>{const pid=e.target.dataset.pid;const f=e.target.files[0];if(!pid||!f||!H.players[pid])return;const u=await square(f,280);if(!u)return;H.players[pid].img=u;H.players[pid].own=1;save();drawFaces();if(cur().ph==='lobby')lobby()});
   function square(file,n){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
   $('bSet').onclick=()=>{drawFaces();$('set').classList.remove('hide')};
@@ -719,9 +732,7 @@ const Host=(()=>{
       let v=String(m.v==null?'':m.v);
       if(c.r.kind==='draw'){if(v.length>150000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v))return}else v=v.slice(0,60);
       const A=H.ans[c.k]||(H.ans[c.k]={});
-      if(!A[pid]||A[pid].v!==v){A[pid]={v,st:H.step};dirty=true}
-      if(m.j&&H.jk[pid]===undefined){H.jk[pid]=c.k;dirty=true}
-      if(!m.j&&H.jk[pid]===c.k){delete H.jk[pid];dirty=true}
+      if(!A[pid]){A[pid]={v,st:H.step};dirty=true;if(m.j&&H.jk[pid]===undefined)H.jk[pid]=c.k}
     }
     if(dirty){save();if(c.ph==='lobby')lobby()}
     refreshLive();if(cur().ph==='q')strip();
