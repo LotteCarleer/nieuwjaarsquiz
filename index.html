@@ -36,7 +36,8 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 @media(max-width:900px){#sLobby{grid-template-columns:minmax(0,1fr)}}
 .sun{position:absolute;left:-10%;top:-20%;width:80vmin;height:80vmin;background:repeating-conic-gradient(from 0deg,rgba(224,179,79,.10) 0 3deg,transparent 3deg 12deg);-webkit-mask:radial-gradient(circle,#000 0 30%,transparent 70%);mask:radial-gradient(circle,#000 0 30%,transparent 70%);pointer-events:none}
 .kick{font-family:var(--deco);font-size:clamp(20px,2.4vw,30px);color:var(--gold2);margin:0 0 10px}
-.title{font-size:clamp(64px,11vw,170px);letter-spacing:-.02em}
+.intro{container-type:inline-size}
+.title{font-size:clamp(48px,17cqw,170px);letter-spacing:-.02em}
 .title em{display:block;font-style:italic;font-weight:700;color:var(--gold);padding-left:.6em}
 .how{font-size:clamp(18px,1.8vw,24px);max-width:30ch;margin:28px 0 0;color:var(--ink)}
 .how b{color:var(--gold2)}
@@ -60,7 +61,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 <main id="host">
 <section id="sLobby" class="scr">
   <div class="sun"></div>
-  <div class="top">
+  <div class="top intro">
     <p class="kick">Oudejaarsavond 2026</p>
     <h1 class="title">Nieuwjaars<em>quiz</em></h1>
     <p class="how">Pak je telefoon, scan de code en check in met je naam. Je ticket verschijnt hier zodra je binnen bent.</p>
