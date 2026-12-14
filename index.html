@@ -110,7 +110,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 #sQ{display:flex;flex-direction:column;gap:22px}
 .qmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-family:var(--deco);font-size:clamp(18px,1.8vw,24px);color:var(--gold2)}
 #qText{font-size:clamp(34px,4.6vw,72px);font-weight:900;max-width:32ch}
-#qText.emoji{font-family:"Instrument Sans";font-size:clamp(80px,13vw,180px);letter-spacing:.06em;max-width:none}
+#qText.emoji{font-family:"Instrument Sans";font-size:clamp(90px,15vw,220px);letter-spacing:.08em;max-width:none;text-align:center;align-self:stretch;margin:auto 0;padding:4vh 0}
 #qPts{align-self:flex-start;font-family:var(--deco);font-size:20px;color:var(--ice);border:1px solid var(--ice);border-radius:999px;padding:2px 16px}
 .opts{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}}
@@ -134,6 +134,9 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .card b{display:block;font-size:13px;color:var(--mute);font-weight:600}
 .card.ok{background:var(--gold);color:var(--pink);border-color:var(--gold)}
 .card.ok b{color:var(--pink)}
+.wall.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.wall.gal .card{padding:8px;text-align:center}
+.wall.gal img{display:block;width:100%;aspect-ratio:1;border-radius:6px;background:#fffaf0;margin-bottom:6px}
 .wallHint{color:var(--mute);font-size:14px;margin:0}
 .strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
 .strip span.lab{font-family:var(--deco);color:var(--mute);margin-right:6px}
@@ -154,7 +157,6 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <p class="wallHint hide" id="wallHint">Tik op een antwoord om het goed of fout te keuren.</p>
   <div class="wall" id="wall"></div>
   <div class="strip" id="strip"></div>
-  <div class="timer" id="timer"><i id="timerBar"></i></div>
 </section>
 
 <!-- ======================= HOST: TUSSENSCHERM ======================= -->
@@ -272,16 +274,16 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 {
 /* ================= INHOUD ================= */
 const ROUNDS=[
- {id:'wereld',name:'Nieuwjaar rond de wereld',how:'Vier mogelijke antwoorden. Kies op je telefoon. Eén punt per juist antwoord.',kind:'mc',qs:[
+ {id:'wereld',name:'De wereld rond',how:'Vier mogelijke antwoorden, kies op je telefoon. Eén punt per juist antwoord.',kind:'mc',qs:[
   {q:'Welk land viert als allereerste nieuwjaar?',o:['Nieuw-Zeeland','Japan','Kiribati','Australië'],a:2,x:'Het eiland Kiritimati ligt in tijdzone UTC+14.'},
+  {q:'Wat is de hoofdstad van Australië?',o:['Sydney','Melbourne','Canberra','Perth'],a:2},
   {q:'Hoeveel druiven eten Spanjaarden bij de klokslagen van middernacht?',o:['7','10','12','20'],a:2,x:'Eén per klokslag, voor twaalf gelukkige maanden.'},
-  {q:'Hoe heet oudejaarsavond in Schotland?',o:['Hogmanay','Burns Night','Ceilidh','Samhain'],a:0},
-  {q:'Wat gooien Denen op oudejaar tegen de voordeur van vrienden?',o:['Sneeuwballen','Oude borden','Confetti','Rijst'],a:1,x:'Hoe meer scherven voor je deur, hoe meer vrienden je hebt.'},
-  {q:'Welke kleur dragen veel Brazilianen op oudejaar aan het strand?',o:['Rood','Wit','Geel','Groen'],a:1,x:'Wit staat voor vrede en een frisse start.'},
-  {q:'Wat eten Nederlanders traditioneel op oudejaarsavond?',o:['Wafels','Oliebollen','Pannenkoeken','Speculoos'],a:1},
+  {q:'Welk land heeft de meeste inwoners ter wereld?',o:['China','India','Verenigde Staten','Indonesië'],a:1,x:'India haalde China in 2023 in.'},
+  {q:'Wie schilderde de Mona Lisa?',o:['Michelangelo','Rafaël','Leonardo da Vinci','Vincent van Gogh'],a:2},
   {q:'In welke stad zakt om middernacht een grote lichtbal naar beneden?',o:['Londen','Sydney','New York','Las Vegas'],a:2,x:'Op Times Square, al sinds 1907.'},
-  {q:'Welk dier hoort bij het Chinese nieuwjaar van februari 2027?',o:['Paard','Draak','Geit','Haan'],a:2},
-  {q:'Welke dichter schreef de tekst van "Auld Lang Syne"?',o:['William Shakespeare','Robert Burns','Lord Byron','Walter Scott'],a:1}
+  {q:'Welke planeet staat het dichtst bij de zon?',o:['Venus','Mercurius','Mars','Aarde'],a:1},
+  {q:'Wat gooien Denen op oudejaar tegen de voordeur van vrienden?',o:['Sneeuwballen','Oude borden','Confetti','Rijst'],a:1,x:'Hoe meer scherven voor je deur, hoe meer vrienden je hebt.'},
+  {q:'Wat is het grootste dier dat ooit geleefd heeft?',o:['Blauwe vinvis','Brachiosaurus','Potvis','Afrikaanse olifant'],a:0}
  ]},
  {id:'emoji',name:'Emoji-cinema',how:'Welke film zie je? Typ de titel op je telefoon. Nederlandse of Engelse titel, allebei goed. Eén punt.',kind:'text',qs:[
   {q:'🦁👑',ans:'The Lion King',acc:['the lion king','lion king','de leeuwenkoning','leeuwenkoning']},
@@ -294,40 +296,43 @@ const ROUNDS=[
   {q:'🏠🎄😱👦',ans:'Home Alone',acc:['home alone','alleen thuis']},
   {q:'🐀👨‍🍳🇫🇷',ans:'Ratatouille',acc:['ratatouille']}
  ]},
- {id:'wnw',name:'Waar of niet waar',how:'Twee knoppen, één punt. Twijfel je? De joker kan ook hier.',kind:'mc',qs:[
-  {q:'2027 is een schrikkeljaar.',o:['Waar','Niet waar'],a:1,x:'Het volgende schrikkeljaar is 2028.'},
-  {q:'De maand januari is genoemd naar de Romeinse god Janus.',o:['Waar','Niet waar'],a:0,x:'Janus had twee gezichten: één kijkt terug, één vooruit.'},
-  {q:'De oude Romeinen begonnen hun jaar oorspronkelijk in maart.',o:['Waar','Niet waar'],a:0,x:'Daarom betekent september eigenlijk "de zevende maand".'},
-  {q:'Vuurwerk werd uitgevonden in China.',o:['Waar','Niet waar'],a:0},
-  {q:'In een fles champagne staat meer druk dan in een autoband.',o:['Waar','Niet waar'],a:0,x:'Zo\'n 5 à 6 bar, tegenover ruim 2 bar in een autoband.'},
-  {q:'Spaanse bubbels mogen ook "champagne" heten.',o:['Waar','Niet waar'],a:1,x:'Die naam is voorbehouden aan wijn uit de Champagnestreek.'},
-  {q:'In Frankrijk heet oudejaarsavond "la Saint-Sylvestre".',o:['Waar','Niet waar'],a:0},
-  {q:'1 januari is in België een wettelijke feestdag.',o:['Waar','Niet waar'],a:0}
+ {id:'echt',name:'Echt of verzonnen?',how:'Een bizar weetje verschijnt op het scherm. Is het echt waar, of hebben wij het verzonnen? Eén punt.',kind:'mc',qs:[
+  {q:'Wombats poepen kubusvormige keutels.',o:['Echt','Verzonnen'],a:0,x:'Zo rollen ze niet weg van rotsen en boomstammen.'},
+  {q:'Goudvissen hebben een geheugen van amper drie seconden.',o:['Echt','Verzonnen'],a:1,x:'Ze onthouden dingen maandenlang.'},
+  {q:'In Zwitserland is het verboden om maar één cavia te houden.',o:['Echt','Verzonnen'],a:0,x:'Cavia\'s zijn groepsdieren, dus de wet eist minstens twee.'},
+  {q:'Stieren worden woest van de kleur rood.',o:['Echt','Verzonnen'],a:1,x:'Ze reageren op de beweging van de doek, niet op de kleur.'},
+  {q:'Het nationale dier van Schotland is de eenhoorn.',o:['Echt','Verzonnen'],a:0},
+  {q:'Een dag op Venus duurt langer dan een jaar op Venus.',o:['Echt','Verzonnen'],a:0,x:'Venus draait heel traag om haar eigen as.'},
+  {q:'Je kan de Chinese Muur vanuit de ruimte met het blote oog zien.',o:['Echt','Verzonnen'],a:1,x:'Daarvoor is ze veel te smal.'},
+  {q:'Bananen zijn eigenlijk bessen, en aardbeien niet.',o:['Echt','Verzonnen'],a:0},
+  {q:'Napoleon was opvallend klein voor zijn tijd.',o:['Echt','Verzonnen'],a:1,x:'Hij was gewoon gemiddeld groot.'},
+  {q:'Een octopus heeft drie harten.',o:['Echt','Verzonnen'],a:0}
  ]},
- {id:'wie',name:'Wie of wat ben ik?',how:'De hints komen één voor één. Juist na hint 1 is 4 punten waard, na hint 4 nog 1 punt. Pas je je antwoord aan, dan telt de hint van dat moment.',kind:'clue',qs:[
-  {clues:['Ik werd gebouwd voor een wereldtentoonstelling.','Ik stel een ijzerkristal voor, 165 miljard keer vergroot.','Ik besta uit negen grote bollen.','Je vindt me op de Heizel in Brussel.'],ans:'Het Atomium',acc:['atomium']},
-  {clues:['Ik ben geboren in 1945.','Mijn bijnaam verwijst naar een menseneter.','Ik won vijf keer de Tour de France.','Ik ben de bekendste Belgische wielrenner ooit.'],ans:'Eddy Merckx',acc:['eddy merckx','merckx']},
-  {clues:['Mijn kleuren komen van metaalzouten.','Ik werd in China uitgevonden.','Veel honden en katten hebben een hekel aan mij.','Om middernacht op 31 december kleur ik de lucht.'],ans:'Vuurwerk',acc:['vuurwerk','fireworks','vuurpijl']},
-  {clues:['Ik ben ongeveer een halve meter groot.','Ik heb meer dan duizend kostuums.','Ik sta op een straathoek in Brussel.','Ik doe de hele dag een plasje.'],ans:'Manneken Pis',acc:['manneken pis','manneken pis brussel','manneke pis']},
-  {clues:['Ik was eigenlijk bedoeld als tijdelijk bouwwerk.','Ik werd geopend in 1889.','Ik ben zo\'n 330 meter hoog.','Ik sta in Parijs.'],ans:'De Eiffeltoren',acc:['eiffeltoren','eiffel toren','tour eiffel','eiffel tower']}
+ {id:'wie',name:'Wie ben ik?',how:'Vier hints, van moeilijk naar makkelijk. Hoe vroeger je het juist hebt, hoe meer punten: 4, 3, 2 of 1. Je mag je antwoord aanpassen.',kind:'clue',qs:[
+  {clues:['Ik ben een Belgische artiest en ik zing in het Frans.','Mijn echte naam is Paul Van Haver.','Mijn artiestennaam is het woord "maestro", met de lettergrepen omgedraaid.','Ik werd wereldberoemd met "Alors on danse" en "Papaoutai".'],ans:'Stromae',acc:['stromae','paul van haver']},
+  {clues:['Ik ben een gele spons.','Ik woon in een ananas op de bodem van de zee.','Ik werk als kok in een hamburgerrestaurant.','Mijn beste vriend is een roze zeester die Patrick heet.'],ans:'SpongeBob',acc:['spongebob','spongebob squarepants','sponge bob']},
+  {clues:['Ik ben een Amerikaanse zangeres.','Ik ben geboren in 1989 en heb een album met die titel.','Mijn fans noemen zichzelf Swifties.','Mijn wereldtournee heette The Eras Tour.'],ans:'Taylor Swift',acc:['taylor swift','taylor']},
+  {clues:['Ik ben een voetballer uit Argentinië.','Ik speelde bijna mijn hele carrière bij FC Barcelona.','Niemand won de Ballon d\'Or vaker dan ik.','In 2022 werd ik eindelijk wereldkampioen.'],ans:'Lionel Messi',acc:['messi','lionel messi','leo messi']},
+  {clues:['Ik ben een klein standbeeldje in Brussel.','Ik ben maar ongeveer een halve meter groot.','Ik krijg regelmatig een ander kostuum aan.','Ik sta de hele dag te plassen.'],ans:'Manneken Pis',acc:['manneken pis','manneke pis','manneken']}
  ]},
- {id:'jaar',name:'Raad het jaartal',how:'Typ een jaartal. Exact juist: 3 punten. Wie anders het dichtst zit: 1 punt.',kind:'num',mode:'jaar',qs:[
-  {q:'In welk jaar zette de eerste mens voet op de maan?',val:1969},
-  {q:'In welk jaar viel de Berlijnse Muur?',val:1989},
-  {q:'In welk jaar zonk de Titanic?',val:1912},
-  {q:'In welk jaar betaalden we voor het eerst met eurobiljetten en -munten?',val:2002},
-  {q:'In welk jaar kwam de allereerste iPhone op de markt?',val:2007},
-  {q:'In welk jaar werd België onafhankelijk?',val:1830}
+ {id:'ons',name:'Wie van ons…?',how:'Stem op je telefoon op een van de spelers. Jezelf kiezen mag ook. Wie stemt zoals de meerderheid, krijgt een punt. Pas op het einde zien we wie de meeste stemmen kreeg…',kind:'vote',qs:[
+  {q:'Wie van ons is het vaakst te laat?'},
+  {q:'Wie van ons sterft als eerste in een horrorfilm?'},
+  {q:'Wie van ons stuurt de langste spraakberichten?'},
+  {q:'Wie van ons zegt "nog eentje en dan ga ik naar huis" en blijft tot het einde?'},
+  {q:'Wie van ons wordt later een gekke kattenmens?'},
+  {q:'Wie van ons verdwaalt zelfs met Google Maps?'},
+  {q:'Wie van ons wordt het eerst miljonair?'},
+  {q:'Wie van ons valt vanavond als eerste in slaap?'}
  ]},
- {id:'schat',name:'Schatten',how:'Typ een getal. Niemand weet het precies: wie het dichtst zit, krijgt 2 punten.',kind:'num',mode:'close',qs:[
-  {q:'Hoeveel seconden telt een gewoon jaar (geen schrikkeljaar)?',val:31536000},
-  {q:'Hoeveel uur zit er tussen de eerste en de laatste plek op aarde die nieuwjaar viert?',val:26,x:'Van UTC+14 in Kiribati tot UTC−12 op Bakereiland.'},
-  {q:'Hoeveel duizend bubbels zitten er ongeveer in één glas champagne?',val:1000,x:'Zo\'n miljoen bubbels, volgens onderzoekers die ze tellen.'},
-  {q:'Hoeveel miljoen kilometer legt de aarde in één jaar af rond de zon?',val:940},
-  {q:'Hoeveel kilometer lang is de Belgische kust?',val:67}
+ {id:'teken',name:'Teken het!',how:'Je telefoon wordt een tekenblad. Iedereen tekent dezelfde opdracht. Op het einde kiest de quizmaster per opdracht de beste tekening: 2 punten.',kind:'draw',qs:[
+  {q:'Teken een frietkot.'},
+  {q:'Teken jezelf om 4 uur \'s nachts op een fuif.'},
+  {q:'Teken je goede voornemen voor 2027.'},
+  {q:'Teken een eenhoorn die champagne drinkt.'}
  ]},
  {id:'foto',name:'De fotoronde',how:'Een foto van onszelf, eerst helemaal wazig. Hoe vroeger je juist antwoordt, hoe meer punten: 3, 2 of 1.',kind:'photo',qs:[]},
- {id:'finale',name:'De middernachtvraag',how:'Eén laatste vraag voor dubbele punten. Daarna tellen we samen af naar 2027.',kind:'mc',pts:2,qs:[
+ {id:'finale',name:'De middernachtvraag',how:'Eén laatste vraag voor dubbele punten. Daarna overlopen we alle antwoorden en tellen we af naar 2027.',kind:'mc',pts:2,qs:[
   {q:'Welke paus voerde in 1582 de kalender in waardoor we vandaag op 1 januari nieuwjaar vieren?',o:['Gregorius XIII','Johannes XXIII','Leo X','Pius V'],a:0,x:'Daarom heet ze de gregoriaanse kalender.'}
  ]}
 ];
@@ -404,8 +409,15 @@ const Host=(()=>{
     const o=H.ov[k]&&H.ov[k][pid];if(o!==undefined)return o;
     const f=qOf(k);if(!f)return false;const rec=H.ans[k][pid],{q,r}=f;
     if(r.kind==='mc')return +rec.v===q.a;
+    if(r.kind==='vote')return tally(k).top.includes(rec.v);
+    if(r.kind==='draw')return false;
     if(r.kind==='num'){if(r.mode==='jaar'&&num(rec.v)===q.val)return true;return closest(k).has(pid)}
     return match(rec.v,q.acc||[]);
+  }
+  function tally(k){
+    const A=H.ans[k]||{},n={};for(const p in A){const v=A[p].v;if(H.players[v])n[v]=(n[v]||0)+1}
+    const max=Math.max(0,...Object.values(n));
+    return{n,top:max?Object.keys(n).filter(x=>n[x]===max):[]};
   }
   function closest(k){
     const f=qOf(k),all=H.ans[k]||{},d={};let best=Infinity;
@@ -418,6 +430,7 @@ const Host=(()=>{
     if(!correct(k,pid))return 0;
     let p=1;
     if(r.kind==='mc')p=r.pts||1;
+    else if(r.kind==='draw')p=2;
     else if(r.kind==='clue')p=4-Math.min(rec.st||0,3);
     else if(r.kind==='photo')p=3-Math.min(rec.st||0,2);
     else if(r.kind==='num'){if(r.mode==='jaar')p=num(rec.v)===q.val?3:1;else p=2}
@@ -430,11 +443,11 @@ const Host=(()=>{
     const c=cur();const s={ph:c.ph,v:H.pos};
     if(c.r){s.rn=c.r.name;s.kind=c.r.kind;s.qn=(c.qi+1)+'/'+c.r.qs.length}
     if(c.ph==='tus')s.k=c.k;
-    if(c.ph==='q'&&timerId){s.tl=tLeft;s.tid=tId}
     if(c.ph==='q'||c.ph==='rev'){
       s.k=c.k;s.st=H.step;
       s.q=String(c.r.kind==='clue'?'Wie of wat ben ik?':c.q.q).slice(0,300);
       if(c.q.o)s.o=c.q.o;
+      if(c.r.kind==='vote'){const ps=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);s.o=ps.map(x=>x[1].name);s.op=ps.map(x=>x[0])}
       s.emoji=c.r.id==='emoji'?1:0;
     }
     if(c.ph==='rev'){
@@ -466,9 +479,11 @@ const Host=(()=>{
     $('bPrev').disabled=H.pos===0;
     $('bHint').classList.toggle('hide',!(c.ph==='q'&&(c.r.kind==='clue'||c.r.kind==='photo')));
     clearTimeout(tusT);
-    $('bTimer').classList.toggle('hide',c.ph!=='q'&&c.ph!=='tus');
+    $('bTimer').classList.toggle('hide',c.ph!=='q');
     $('bTimer').textContent=paused?'Hervat':'Pauze';
-    $('bNext').textContent={lobby:'Naar het programma →',over:'Start de quiz →',round:'Eerste vraag →',q:'Sla over →',tus:'Volgende →',revintro:'Eerste antwoord →',rev:'Volgende →',final:'—'}[c.ph]||'Verder →';
+    $('bNext').textContent={lobby:'Naar het programma →',over:'Start de quiz →',round:'Eerste vraag →',q:'Sla over →',tus:'Volgende vraag →',revintro:'Eerste antwoord →',rev:'Volgende →',final:'—'}[c.ph]||'Verder →';
+    if(c.ph==='tus'&&steps[H.pos+1]&&steps[H.pos+1].ph==='round')$('bNext').textContent='Volgende ronde →';
+    if(c.ph==='tus'&&steps[H.pos+1]&&steps[H.pos+1].ph==='revintro')$('bNext').textContent='Naar de antwoorden →';
     if(c.ph==='rev'&&steps[H.pos+1]&&steps[H.pos+1].ph==='final')$('bNext').textContent='Naar middernacht →';
     $('bar').classList.toggle('hide',c.ph==='final');
     if(c.ph==='lobby'){show('sLobby');lobby()}
@@ -495,7 +510,9 @@ const Host=(()=>{
     $('tickets').innerHTML=list.length?list.map(([pid,p])=>`<div class="tk${live.has(pid)?'':' off'}"><small>Ticket</small><b>${esc(p.name)}</b></div>`).join(''):'<div class="empty">Nog niemand. Wie checkt als eerste in?</div>';
   }
   function answerText(c){
-    const {q,r}=c;if(r.kind==='mc')return q.o[q.a];if(r.kind==='num')return fmt(q.val);return q.ans||'Keur zelf de antwoorden';
+    const {q,r}=c;if(r.kind==='mc')return q.o[q.a];
+    if(r.kind==='vote'){const t=tally(c.k).top.map(p=>H.players[p].name);return t.length?'Volgens de groep: '+t.join(' & '):'Niemand heeft gestemd'}
+    if(r.kind==='draw')return 'Tik op de beste tekening';if(r.kind==='num')return fmt(q.val);return q.ans||'Keur zelf de antwoorden';
   }
   function question(){
     const c=cur(),{q,r}=c,rev=c.ph==='rev';
@@ -504,6 +521,8 @@ const Host=(()=>{
     let pl='';
     if(r.kind==='mc')pl=(r.pts||1)===2?'Dubbele punten':'1 punt';
     if(r.kind==='text')pl='1 punt';
+    if(r.kind==='vote')pl='Stem mee met de meerderheid: 1 punt';
+    if(r.kind==='draw')pl='Beste tekening: 2 punten';
     if(r.kind==='clue')pl=`Nu ${4-Math.min(H.step,3)} punten waard`;
     if(r.kind==='photo')pl=`Nu ${3-Math.min(H.step,2)} punten waard`;
     if(r.kind==='num')pl=r.mode==='jaar'?'Exact: 3 punten · dichtst bij: 1':'Dichtst bij: 2 punten';
@@ -513,17 +532,25 @@ const Host=(()=>{
     const nC=r.kind==='clue'?(rev?q.clues.length:H.step+1):0;
     $('clues').innerHTML=r.kind==='clue'?q.clues.slice(0,nC).map((t,i)=>`<li><b>Hint ${i+1}</b>${esc(t)}</li>`).join(''):'';
     const A=H.ans[c.k]||{};
+    if(r.kind==='vote'){
+      if(!rev){$('opts').innerHTML='';}
+      else{const t=tally(c.k),mx=Math.max(1,...Object.values(t.n));
+        $('opts').innerHTML=Object.keys(t.n).sort((a,b)=>t.n[b]-t.n[a]).map(p=>{const who=Object.keys(A).filter(x=>A[x].v===p).map(x=>esc((H.players[x]||{}).name||'?')).join(', ');return `<div class="opt${t.top.includes(p)?' right':''}"><i>${t.n[p]}</i><span>${esc(H.players[p].name)}</span><span class="who">gestemd door ${who}</span></div>`}).join('')||'';}
+    }else
     $('opts').innerHTML=r.kind==='mc'?q.o.map((o,i)=>{const who=rev?Object.keys(A).filter(p=>+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev?(i===q.a?' right':' dim'):''}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">${who}</span>`:''}</div>`}).join(''):'';
     $('ansBox').classList.toggle('hide',!rev);
     if(rev){const x=q.x?`<small>${esc(q.x)}</small>`:'';$('ansBox').innerHTML=`<b>${esc(answerText(c))}</b>${x}`;if(!question.popped||question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
     wall();strip();
   }
   function wall(){
-    const c=cur();const rev=c.ph==='rev'&&c.r.kind!=='mc';
+    const c=cur();const rev=c.ph==='rev'&&c.r.kind!=='mc'&&c.r.kind!=='vote';
     $('wallHint').classList.toggle('hide',!(rev&&c.r.kind!=='num'));
+    $('wallHint').textContent=c.r.kind==='draw'?'Tik op je favoriete tekening (of meerdere): 2 punten.':'Tik op een antwoord om het goed of fout te keuren.';
+    $('wall').classList.toggle('gal',c.r.kind==='draw');
     if(!rev){$('wall').innerHTML='';return}
     const A=H.ans[c.k]||{};let ids=Object.keys(A);
     if(c.r.kind==='num')ids.sort((a,b)=>Math.abs((num(A[a].v)??1e18)-c.q.val)-Math.abs((num(A[b].v)??1e18)-c.q.val));
+    if(c.r.kind==='draw'){$('wall').innerHTML=ids.length?ids.map(pid=>{const ok=correct(c.k,pid),v=A[pid].v;const img=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?`<img src="${v}" alt="Tekening van ${esc((H.players[pid]||{}).name||'?')}">`:'';return `<button class="card${ok?' ok':''}" data-pid="${esc(pid)}">${img}<b>${esc((H.players[pid]||{}).name||'?')}${H.jk[pid]===c.k?' · ×2':''}</b></button>`}).join(''):'<p class="wallHint">Niemand heeft getekend.</p>';return}
     $('wall').innerHTML=ids.length?ids.map(pid=>{const ok=correct(c.k,pid);const v=c.r.kind==='num'&&num(A[pid].v)!==null?fmt(num(A[pid].v)):A[pid].v;return `<button class="card${ok?' ok':''}" data-pid="${esc(pid)}"><b>${esc((H.players[pid]||{}).name||'?')}${H.jk[pid]===c.k?' · ×2':''}</b>${esc(v||'—')}</button>`}).join(''):'<p class="wallHint">Niemand heeft geantwoord.</p>';
   }
   $('wall').addEventListener('click',e=>{
@@ -539,22 +566,17 @@ const Host=(()=>{
     $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':''}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
   }
 
-  /* ---------- timer + automatisch verder ---------- */
-  const TLEN=15;let tLeft=TLEN,tId=0,tusT=null,paused=false,fwd=true,allT=null;
-  function stopTimer(){clearInterval(timerId);timerId=null;clearTimeout(allT);allT=null;$('timer').classList.remove('low');const b=$('timerBar');b.style.transition='none';b.style.transform='scaleX(1)'}
+  /* ---------- automatisch verder (zonder zichtbare timer) ---------- */
+  let tusT=null,paused=false,fwd=true,allT=null,autoT=null;
+  const tLeft=0,tId=0;
+  function stopTimer(){clearTimeout(autoT);autoT=null;clearTimeout(allT);allT=null}
   function startTimer(){
-    stopTimer();tLeft=TLEN;tId++;const b=$('timerBar');
-    requestAnimationFrame(()=>{b.style.transition='transform 1s linear'});
-    timerId=setInterval(()=>{
-      tLeft--;b.style.transform=`scaleX(${tLeft/TLEN})`;
-      if(tLeft<=5&&tLeft>0){$('timer').classList.add('low');beep(440,.08)}
-      if(tLeft<=0){
-        const c=cur();
-        if(c.ph==='q'&&(c.r.kind==='clue'||c.r.kind==='photo')&&H.step<(c.r.kind==='clue'?3:2)){H.step++;beep(600,.12);save();question();startTimer();push();return}
-        stopTimer();beep(220,.6);toTus('time');
-      }
-    },1000);
-    push();
+    stopTimer();const c=cur();if(c.ph!=='q')return;
+    autoT=setTimeout(()=>{
+      const n=cur();if(n!==c||paused)return;
+      if((c.r.kind==='clue'||c.r.kind==='photo')&&H.step<(c.r.kind==='clue'?3:2)){H.step++;beep(600,.12);save();question();startTimer();push();return}
+      toTus('time');
+    },(c.r.kind==='draw'?90:40)*1000);
   }
   function toTus(why){const c=cur();if(c.ph!=='q')return;H.tusWhy=why;go(1)}
   function checkAll(){
@@ -563,7 +585,7 @@ const Host=(()=>{
     const A=H.ans[c.k]||{};
     if(ids.every(p=>A[p])){allT=setTimeout(()=>{allT=null;if(cur()===c&&!paused)toTus('all')},900)}
   }
-  const TUS={all:['Iedereen heeft geantwoord','Volgende vraag komt eraan…'],time:['De tijd is om','Wie nu nog typt, is te laat…']};
+  const TUS={all:['Iedereen heeft geantwoord','Even pauze. Klaar? Dan gaan we verder.'],time:['Pennen neer!','Wie nog niet antwoordde, is te laat.']};
   function tus(){
     const c=cur(),nx=steps[H.pos+1];
     const why=TUS[H.tusWhy]||TUS.time;
@@ -572,14 +594,10 @@ const Host=(()=>{
     const n=Object.keys(H.ans[c.k]||{}).length;
     $('tusN').textContent=`${n} ${n===1?'antwoord':'antwoorden'} binnen`;
     $('tusDots').innerHTML=Array.from({length:c.r.qs.length},(_,i)=>`<i class="${i<=c.qi?'on':''}"></i>`).join('');
-    if(fwd&&!paused)tusT=setTimeout(()=>{if(cur()===c)go(1)},3200);
   }
   $('bTimer').onclick=()=>{
     paused=!paused;$('bTimer').textContent=paused?'Hervat':'Pauze';
-    const c=cur();
-    if(paused){stopTimer();clearTimeout(tusT);push()}
-    else if(c.ph==='q')startTimer();
-    else if(c.ph==='tus')go(1);
+    if(paused)stopTimer();else if(cur().ph==='q'){startTimer();checkAll()}
   };
 
   /* ---------- navigatie ---------- */
@@ -648,7 +666,8 @@ const Host=(()=>{
       if(lastS)try{conn.send({t:'state',s:lastS})}catch(e){}
     }
     if(m.t==='ans'&&conn.pid===pid&&c.ph==='q'&&m.k===c.k){
-      const v=String(m.v==null?'':m.v).slice(0,60);
+      let v=String(m.v==null?'':m.v);
+      if(c.r.kind==='draw'){if(v.length>150000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v))return}else v=v.slice(0,60);
       const A=H.ans[c.k]||(H.ans[c.k]={});
       if(!A[pid]||A[pid].v!==v){A[pid]={v,st:H.step};dirty=true}
       if(m.j&&H.jk[pid]===undefined){H.jk[pid]=c.k;dirty=true}
