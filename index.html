@@ -48,6 +48,8 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .tk small{display:block;font-family:var(--deco);font-size:13px;border-bottom:1px dashed rgba(27,22,38,.35);padding-bottom:3px;margin-bottom:4px}
 .tk b{font-family:var(--disp);font-size:26px;line-height:1.1;overflow-wrap:anywhere}
 .tk.off{opacity:.45}
+.tk.hasf{display:flex;gap:12px;align-items:center;padding-left:14px}
+.tkf{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #c9a24a}
 @keyframes drop{from{transform:translateY(-40px) rotate(-6deg);opacity:0}}
 .join{display:flex;gap:22px;align-items:center;background:var(--paper);color:var(--pink);border-radius:12px;padding:18px 22px;margin-bottom:28px;max-width:560px}
 .join p{margin:0;font-size:16px}.join b{display:block;font-size:20px;overflow-wrap:anywhere}
@@ -108,6 +110,15 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 <!-- ======================= HOST: VRAAG ======================= -->
 <style>
 #sQ{display:flex;flex-direction:column;gap:22px}
+@media(min-width:900px){
+#sQ.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px 48px;align-content:start}
+#sQ.split>*{grid-column:1/-1}
+#sQ.split #qPts{justify-self:start}
+#sQ.split #opts{grid-template-columns:minmax(0,1fr);align-content:center}
+.split.pic #photoBox{grid-column:1;grid-row:4}.split.pic #opts{grid-column:2;grid-row:4}.split.pic #ansBox{grid-column:2;grid-row:5}
+.split.pic .photo img{max-height:50vh}
+.split.vote #ansBox{grid-column:1;grid-row:4;justify-self:center}.split.vote #opts{grid-column:2;grid-row:4}
+}
 .qmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-family:var(--deco);font-size:clamp(18px,1.8vw,24px);color:var(--gold2)}
 #qText{font-size:clamp(34px,4.6vw,72px);font-weight:900;max-width:32ch}
 #qText.emoji{font-family:"Instrument Sans";font-size:clamp(90px,15vw,220px);letter-spacing:.08em;max-width:none;text-align:center;align-self:stretch;margin:auto 0;padding:4vh 0}
@@ -128,6 +139,14 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .ans{background:var(--paper);color:var(--pink);border-radius:10px;padding:18px 26px;align-self:flex-start;max-width:900px;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 .ans b{font-family:var(--disp);font-size:clamp(28px,3.4vw,48px);display:block;line-height:1.1}
 .ans small{display:block;font-size:17px;margin-top:6px}
+.ans.vote{text-align:center;align-self:center;padding:18px 34px}
+.ans.vote small{font-family:var(--deco);font-size:22px;margin:0 0 10px}
+.wins{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.wins figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.wins .big{width:clamp(140px,18vw,240px);height:clamp(140px,18vw,240px);border-radius:8px;object-fit:cover;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:rotate(-3deg)}
+.wins .ini{display:grid;place-items:center;background:var(--gold);font-family:var(--disp);font-size:64px;font-weight:900}
+.wins figcaption{font-family:var(--disp);font-size:clamp(30px,3.6vw,52px);font-weight:900}
+.mini{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .wall{display:flex;flex-wrap:wrap;gap:10px}
 .card{border:1px solid var(--line);background:rgba(16,22,58,.75);border-radius:12px;padding:8px 14px;font-size:17px;cursor:pointer;min-height:44px;text-align:left;font-weight:400}
@@ -213,7 +232,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <div class="fin" id="cd"><div id="cdNum">10</div><p id="cdSub">Klaar voor middernacht?</p></div>
   <p id="finTitle" class="hide">Wie gaat het hoogst?</p>
   <div id="lanes" class="hide"></div>
-  <div id="champ" class="hide"><p>Quizkampioen van 2026</p><h2 id="champName"></h2></div>
+  <div id="champ" class="hide"><div id="champPics" class="wins"></div><p>Quizkampioen van 2026</p><h2 id="champName"></h2></div>
   <div id="rank" class="hide"><h2>Eindstand</h2><ol id="rankList"></ol></div>
   <div class="finBar">
     <button id="fBack">← Terug</button>
@@ -242,6 +261,11 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .ph img{width:80px;height:80px;object-fit:cover;border-radius:6px}
 .ph input{min-height:40px;font-size:16px;margin-bottom:6px;padding:6px 10px}
 .ph button{padding:0;min-height:44px}
+.ph .noimg{width:80px;height:80px;border-radius:6px;background:var(--line)}
+.ph b{display:block;padding-top:26px}
+.pick{display:grid;place-items:center;min-height:44px;border:1px solid var(--gold);border-radius:999px;padding:0 14px;cursor:pointer;font-weight:700;align-self:center}
+.pick input{display:none}
+#pfaces .ph{grid-template-columns:80px minmax(0,1fr) auto}
 </style>
 <nav id="bar">
   <button id="bPrev" aria-label="Vorige">←</button>
@@ -261,6 +285,9 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
     <label class="drop">Foto's kiezen<input type="file" id="pFiles" accept="image/*" multiple></label>
     <div class="photos" id="photos"></div>
     <datalist id="presets"><option value="Waar werd deze foto genomen?"><option value="In welke maand was dit?"><option value="Wie nam deze foto?"><option value="Wat gebeurde er net hierna?"><option value="Welk feest was dit?"><option value="Wie ontbreekt op deze foto?"></datalist>
+    <h3>Foto's van de spelers</h3>
+    <p>Deze foto verschijnt op het ticket en bij "Wie van ons…?" als iemand de meeste stemmen krijgt. Spelers kunnen ook zelf een foto kiezen bij het inchecken.</p>
+    <div class="photos" id="pfaces"></div>
     <h3>Nieuw spel</h3>
     <p>Wist alle spelers, antwoorden en punten en gaat terug naar het begin.</p>
     <button id="reset">Alles wissen</button>
@@ -273,6 +300,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 <script>
 {
 /* ================= INHOUD ================= */
+const DUMMY=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560"><rect width="800" height="560" fill="#1b2558"/><circle cx="600" cy="150" r="70" fill="#e0b34f" opacity=".5"/><path d="M0 560 L230 300 L400 460 L540 340 L800 560Z" fill="#2b3570"/><text x="400" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-style="italic" fill="#f3d68a">Foto ${n}</text><text x="400" y="350" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#9ea6cc">voorbeeld, echte foto volgt</text></svg>`);
 const ROUNDS=[
  {id:'wereld',name:'De wereld rond',how:'Vier mogelijke antwoorden, kies op je telefoon. Eén punt per juist antwoord.',kind:'mc',qs:[
   {q:'Welk land viert als allereerste nieuwjaar?',o:['Nieuw-Zeeland','Japan','Kiribati','Australië'],a:2,x:'Het eiland Kiritimati ligt in tijdzone UTC+14.'},
@@ -286,18 +314,19 @@ const ROUNDS=[
   {q:'Wat is het grootste dier dat ooit geleefd heeft?',o:['Blauwe vinvis','Brachiosaurus','Potvis','Afrikaanse olifant'],a:0}
  ]},
  {id:'emoji',name:'Emoji-cinema',how:'Welke film zie je? Typ de titel op je telefoon. Nederlandse of Engelse titel, allebei goed. Eén punt.',kind:'text',qs:[
-  {q:'🦁👑',ans:'The Lion King',acc:['the lion king','lion king','de leeuwenkoning','leeuwenkoning']},
-  {q:'🚢🧊💔',ans:'Titanic',acc:['titanic']},
-  {q:'❄️👸⛄',ans:'Frozen',acc:['frozen']},
-  {q:'🦖🏝️🚙',ans:'Jurassic Park',acc:['jurassic park']},
-  {q:'🏠🎈👴',ans:'Up',acc:['up']},
-  {q:'🐠🔍🌊',ans:'Finding Nemo',acc:['finding nemo','nemo','op zoek naar nemo']},
-  {q:'⚡👓🧙‍♂️',ans:'Harry Potter',acc:['harry potter']},
-  {q:'🏠🎄😱👦',ans:'Home Alone',acc:['home alone','alleen thuis']},
-  {q:'🐀👨‍🍳🇫🇷',ans:'Ratatouille',acc:['ratatouille']}
+  {q:'🍫🏃‍♂️🦐',ans:'Forrest Gump',acc:['forrest gump','forest gump']},
+  {q:'🏝️🏐😢',ans:'Cast Away',acc:['cast away','castaway']},
+  {q:'🧠😡😢😄😱',ans:'Inside Out',acc:['inside out','binnenstebuiten']},
+  {q:'👻🚫📞',ans:'Ghostbusters',acc:['ghostbusters','ghost busters']},
+  {q:'🐼🥋🍜',ans:'Kung Fu Panda',acc:['kung fu panda','kungfu panda']},
+  {q:'🍫🏭🎟️',ans:'Charlie and the Chocolate Factory',acc:['charlie and the chocolate factory','sjakie en de chocoladefabriek','charlie en de chocoladefabriek','willy wonka','wonka']},
+  {q:'👱‍♀️🗼🍳',ans:'Rapunzel (Tangled)',acc:['rapunzel','tangled']},
+  {q:'🐺💵📈',ans:'The Wolf of Wall Street',acc:['the wolf of wall street','wolf of wall street']},
+  {q:'🤖🌱🗑️',ans:'WALL-E',acc:['wall-e','walle','wall e']},
+  {q:'🌽🚀⏳',ans:'Interstellar',acc:['interstellar']}
  ]},
  {id:'echt',name:'Echt of verzonnen?',how:'Een bizar weetje verschijnt op het scherm. Is het echt waar, of hebben wij het verzonnen? Eén punt.',kind:'mc',qs:[
-  {q:'Wombats poepen kubusvormige keutels.',o:['Echt','Verzonnen'],a:0,x:'Zo rollen ze niet weg van rotsen en boomstammen.'},
+  {q:'De keutels van een wombat zijn kubusvormig.',o:['Echt','Verzonnen'],a:0,x:'Zo rollen ze niet weg van rotsen en boomstammen.'},
   {q:'Goudvissen hebben een geheugen van amper drie seconden.',o:['Echt','Verzonnen'],a:1,x:'Ze onthouden dingen maandenlang.'},
   {q:'In Zwitserland is het verboden om maar één cavia te houden.',o:['Echt','Verzonnen'],a:0,x:'Cavia\'s zijn groepsdieren, dus de wet eist minstens twee.'},
   {q:'Stieren worden woest van de kleur rood.',o:['Echt','Verzonnen'],a:1,x:'Ze reageren op de beweging van de doek, niet op de kleur.'},
@@ -316,14 +345,16 @@ const ROUNDS=[
   {clues:['Ik ben een klein standbeeldje in Brussel.','Ik ben maar ongeveer een halve meter groot.','Ik krijg regelmatig een ander kostuum aan.','Ik sta de hele dag te plassen.'],ans:'Manneken Pis',acc:['manneken pis','manneke pis','manneken']}
  ]},
  {id:'ons',name:'Wie van ons…?',how:'Stem op je telefoon op een van de spelers. Jezelf kiezen mag ook. Wie stemt zoals de meerderheid, krijgt een punt. Pas op het einde zien we wie de meeste stemmen kreeg…',kind:'vote',qs:[
-  {q:'Wie van ons is het vaakst te laat?'},
-  {q:'Wie van ons sterft als eerste in een horrorfilm?'},
-  {q:'Wie van ons stuurt de langste spraakberichten?'},
-  {q:'Wie van ons zegt "nog eentje en dan ga ik naar huis" en blijft tot het einde?'},
-  {q:'Wie van ons wordt later een gekke kattenmens?'},
-  {q:'Wie van ons verdwaalt zelfs met Google Maps?'},
-  {q:'Wie van ons wordt het eerst miljonair?'},
-  {q:'Wie van ons valt vanavond als eerste in slaap?'}
+  {q:'Wie van ons stuurt om 3 uur \'s nachts een bericht waar die de volgende ochtend spijt van heeft?'},
+  {q:'Wie van ons heeft de meest gênante zoekgeschiedenis?'},
+  {q:'Wie van ons belandt het eerst in "Blind getrouwd"?'},
+  {q:'Wie van ons hangt vanavond als eerste boven de wc-pot?'},
+  {q:'Wie van ons flirt het slechtst?'},
+  {q:'Wie van ons heeft de meeste ex\'en die we liever vergeten?'},
+  {q:'Wie van ons belandt het eerst in de gevangenis?'},
+  {q:'Wie van ons zou zijn lief inruilen voor een gratis reis naar Ibiza?'},
+  {q:'Wie van ons is morgen het langst kapot?'},
+  {q:'Wie van ons verdwaalt zelfs met Google Maps?'}
  ]},
  {id:'teken',name:'Teken het!',how:'Je telefoon wordt een tekenblad. Iedereen tekent dezelfde opdracht. Op het einde kiest de quizmaster per opdracht de beste tekening: 2 punten.',kind:'draw',qs:[
   {q:'Teken een frietkot.'},
@@ -332,10 +363,17 @@ const ROUNDS=[
   {q:'Teken een eenhoorn die champagne drinkt.'}
  ]},
  {id:'foto',name:'De fotoronde',how:'Een foto van onszelf, eerst helemaal wazig. Hoe vroeger je juist antwoordt, hoe meer punten: 3, 2 of 1.',kind:'photo',qs:[]},
+ {id:'fotos2',name:'Ons jaar in beeld',how:'Foto\'s uit ons jaar, met een vraag erbij. Kies het juiste antwoord op je telefoon. Eén punt.',kind:'mc',qs:[
+  {q:'Voorbeeldvraag: waar werd deze foto genomen?',img:DUMMY(1),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0},
+  {q:'Voorbeeldvraag: wie nam deze foto?',img:DUMMY(2),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:1},
+  {q:'Voorbeeldvraag: wat gebeurde er net hierna?',img:DUMMY(3),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:2}
+ ]},
  {id:'finale',name:'De middernachtvraag',how:'Eén laatste vraag voor dubbele punten. Daarna overlopen we alle antwoorden en tellen we af naar 2027.',kind:'mc',pts:2,qs:[
   {q:'Welke paus voerde in 1582 de kalender in waardoor we vandaag op 1 januari nieuwjaar vieren?',o:['Gregorius XIII','Johannes XXIII','Leo X','Pius V'],a:0,x:'Daarom heet ze de gregoriaanse kalender.'}
  ]}
 ];
+const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const face=(p,cls)=>p&&p.img&&JPG.test(p.img)?`<img class="${cls||'face'}" src="${p.img}" alt="">`:'';
 const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const BLUR=[36,20,9];
 
@@ -507,11 +545,11 @@ const Host=(()=>{
   function lobby(){
     const list=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);
     $('lobbyH').textContent=list.length?`Ingecheckt · ${list.filter(([p])=>live.has(p)).length}`:'Ingecheckt';
-    $('tickets').innerHTML=list.length?list.map(([pid,p])=>`<div class="tk${live.has(pid)?'':' off'}"><small>Ticket</small><b>${esc(p.name)}</b></div>`).join(''):'<div class="empty">Nog niemand. Wie checkt als eerste in?</div>';
+    $('tickets').innerHTML=list.length?list.map(([pid,p])=>`<div class="tk${live.has(pid)?'':' off'}${p.img?' hasf':''}">${face(p,'tkf')}<div><small>Ticket</small><b>${esc(p.name)}</b></div></div>`).join(''):'<div class="empty">Nog niemand. Wie checkt als eerste in?</div>';
   }
   function answerText(c){
     const {q,r}=c;if(r.kind==='mc')return q.o[q.a];
-    if(r.kind==='vote'){const t=tally(c.k).top.map(p=>H.players[p].name);return t.length?'Volgens de groep: '+t.join(' & '):'Niemand heeft gestemd'}
+    if(r.kind==='vote'){const t=tally(c.k).top.map(p=>H.players[p].name);return t.length?t.join(' & '):'Niemand heeft gestemd'}
     if(r.kind==='draw')return 'Tik op de beste tekening';if(r.kind==='num')return fmt(q.val);return q.ans||'Keur zelf de antwoorden';
   }
   function question(){
@@ -527,7 +565,10 @@ const Host=(()=>{
     if(r.kind==='photo')pl=`Nu ${3-Math.min(H.step,2)} punten waard`;
     if(r.kind==='num')pl=r.mode==='jaar'?'Exact: 3 punten · dichtst bij: 1':'Dichtst bij: 2 punten';
     $('qPts').textContent=pl;$('qPts').classList.toggle('hide',rev);
-    $('photoBox').classList.toggle('hide',r.kind!=='photo');
+    $('sQ').classList.toggle('split',!!q.img||(rev&&r.kind==='vote'));
+    $('sQ').classList.toggle('pic',!!q.img);$('sQ').classList.toggle('vote',rev&&r.kind==='vote');
+    $('photoBox').classList.toggle('hide',r.kind!=='photo'&&!q.img);
+    if(q.img){$('photoImg').src=q.img;$('photoImg').style.filter='none'}
     if(r.kind==='photo'){$('photoImg').src=q.photo;$('photoImg').style.filter=rev?'none':`blur(${BLUR[Math.min(H.step,2)]}px)`}
     const nC=r.kind==='clue'?(rev?q.clues.length:H.step+1):0;
     $('clues').innerHTML=r.kind==='clue'?q.clues.slice(0,nC).map((t,i)=>`<li><b>Hint ${i+1}</b>${esc(t)}</li>`).join(''):'';
@@ -535,11 +576,12 @@ const Host=(()=>{
     if(r.kind==='vote'){
       if(!rev){$('opts').innerHTML='';}
       else{const t=tally(c.k),mx=Math.max(1,...Object.values(t.n));
-        $('opts').innerHTML=Object.keys(t.n).sort((a,b)=>t.n[b]-t.n[a]).map(p=>{const who=Object.keys(A).filter(x=>A[x].v===p).map(x=>esc((H.players[x]||{}).name||'?')).join(', ');return `<div class="opt${t.top.includes(p)?' right':''}"><i>${t.n[p]}</i><span>${esc(H.players[p].name)}</span><span class="who">gestemd door ${who}</span></div>`}).join('')||'';}
+        $('opts').innerHTML=Object.keys(t.n).sort((a,b)=>t.n[b]-t.n[a]).map(p=>{const who=Object.keys(A).filter(x=>A[x].v===p).map(x=>esc((H.players[x]||{}).name||'?')).join(', ');return `<div class="opt${t.top.includes(p)?' right':''}"><i>${t.n[p]}</i><span>${face(H.players[p],'mini')}${esc(H.players[p].name)}</span><span class="who">gestemd door ${who}</span></div>`}).join('')||'';}
     }else
     $('opts').innerHTML=r.kind==='mc'?q.o.map((o,i)=>{const who=rev?Object.keys(A).filter(p=>+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev?(i===q.a?' right':' dim'):''}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">${who}</span>`:''}</div>`}).join(''):'';
     $('ansBox').classList.toggle('hide',!rev);
-    if(rev){const x=q.x?`<small>${esc(q.x)}</small>`:'';$('ansBox').innerHTML=`<b>${esc(answerText(c))}</b>${x}`;if(!question.popped||question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
+    if(rev&&r.kind==='vote'){const t=tally(c.k).top;$('ansBox').className='ans vote';$('ansBox').innerHTML=`<small>Volgens de groep…</small><div class="wins">${t.map(p=>`<figure>${face(H.players[p],'big')||`<span class="big ini">${esc(initials(H.players[p].name))}</span>`}<figcaption>${esc(H.players[p].name)}</figcaption></figure>`).join('')||'<b>Niemand heeft gestemd</b>'}</div>`;if(question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
+    else if(rev){$('ansBox').className='ans';const x=q.x?`<small>${esc(q.x)}</small>`:'';$('ansBox').innerHTML=`<b>${esc(answerText(c))}</b>${x}`;if(!question.popped||question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
     wall();strip();
   }
   function wall(){
@@ -614,7 +656,13 @@ const Host=(()=>{
   $('bNext').onclick=()=>{if(cur().ph==='q'){H.tusWhy='time'}go(1)};$('bPrev').onclick=()=>go(-1);
   $('bHint').onclick=()=>{const c=cur();if(c.ph!=='q')return;const max=c.r.kind==='clue'?3:2;if(H.step<max){H.step++;beep(600,.1);save();question();if(!paused)startTimer();else push()}};
   $('bFull').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
-  $('bSet').onclick=()=>$('set').classList.remove('hide');
+  function drawFaces(){
+    const l=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);
+    $('pfaces').innerHTML=l.length?l.map(([pid,p])=>`<div class="ph">${face(p,'')||'<span class="noimg"></span>'}<div><b>${esc(p.name)}</b></div><label class="pick">Kies<input type="file" accept="image/*" data-pid="${esc(pid)}"></label></div>`).join(''):'<p>Nog niemand ingecheckt.</p>';
+  }
+  $('pfaces').addEventListener('change',async e=>{const pid=e.target.dataset.pid;const f=e.target.files[0];if(!pid||!f||!H.players[pid])return;const u=await square(f,280);if(!u)return;H.players[pid].img=u;H.players[pid].own=1;save();drawFaces();if(cur().ph==='lobby')lobby()});
+  function square(file,n){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+  $('bSet').onclick=()=>{drawFaces();$('set').classList.remove('hide')};
   $('setClose').onclick=()=>{$('set').classList.add('hide');render()};
   let resetArm=false;
   $('reset').onclick=()=>{if(!resetArm){resetArm=true;$('reset').textContent='Zeker? Klik nog eens';setTimeout(()=>{resetArm=false;$('reset').textContent='Alles wissen'},4000);return}H={...fresh(),code:H.code};save();resetArm=false;$('reset').textContent='Alles wissen';$('set').classList.add('hide');render()};
@@ -661,7 +709,9 @@ const Host=(()=>{
     if(m.t==='hello'){
       const name=String(m.name||'').trim().slice(0,20);if(!name)return;
       conn.pid=pid;
-      if(!H.players[pid]){H.players[pid]={name,t:Date.now()};dirty=true;if(c.ph==='lobby'){beep(880,.1);sky.burst(innerWidth*(.55+Math.random()*.35),innerHeight*(.2+Math.random()*.3),60)}}
+      const img=typeof m.img==='string'&&m.img.length<80000&&JPG.test(m.img)?m.img:null;
+      if(img&&H.players[pid]&&!H.players[pid].own&&H.players[pid].img!==img){H.players[pid].img=img;dirty=true}
+      if(!H.players[pid]){H.players[pid]={name,t:Date.now(),img};dirty=true;if(c.ph==='lobby'){beep(880,.1);sky.burst(innerWidth*(.55+Math.random()*.35),innerHeight*(.2+Math.random()*.3),60)}}
       else if(H.players[pid].name!==name){H.players[pid].name=name;dirty=true}
       if(lastS)try{conn.send({t:'state',s:lastS})}catch(e){}
     }
@@ -713,7 +763,7 @@ const Host=(()=>{
   };
   $('fRockets').onclick=()=>{
     $('fRockets').classList.add('hide');$('cd').classList.add('hide');fw.rate.v=0;
-    const list=Object.entries(H.players).map(([pid,p])=>({name:p.name,s:total(pid)}));
+    const list=Object.entries(H.players).map(([pid,p])=>({name:p.name,s:total(pid),p}));
     if(!list.length){$('champName').textContent='Niemand';$('champ').classList.remove('hide');return}
     const max=Math.max(1,...list.map(x=>x.s)),top=Math.max(...list.map(x=>x.s));
     for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
@@ -729,7 +779,7 @@ const Host=(()=>{
           const r=el.getBoundingClientRect();fw.burst(r.left+r.width/2,r.top+r.height*.6,x.s===top?220:80,x.s===top?'#f3d68a':undefined);beep(x.s===top?880:500,.25);
           if(x.s===top&&!$('champ').dataset.on){
             $('champ').dataset.on=1;
-            tids.push(setTimeout(()=>{const w=list.filter(y=>y.s===top).map(y=>y.name);$('champName').textContent=w.join(' & ');$('champ').querySelector('p').textContent=w.length>1?'Gedeelde quizkampioenen van 2026':'Quizkampioen van 2026';$('champ').classList.remove('hide');$('finTitle').classList.add('hide');fw.rate.v=.12;for(let k=0;k<10;k++)fw.launch();$('fRank').classList.remove('hide');setTimeout(()=>beep(1046,.8),200)},1200));
+            tids.push(setTimeout(()=>{const w=list.filter(y=>y.s===top).map(y=>y.name);$('champName').textContent=w.join(' & ');$('champPics').innerHTML=list.filter(y=>y.s===top).map(y=>face(y.p,'big')).join('');$('champ').querySelector('p').textContent=w.length>1?'Gedeelde quizkampioenen van 2026':'Quizkampioen van 2026';$('champ').classList.remove('hide');$('finTitle').classList.add('hide');fw.rate.v=.12;for(let k=0;k<10;k++)fw.launch();$('fRank').classList.remove('hide');setTimeout(()=>beep(1046,.8),200)},1200));
           }
         },dur*1000+60));
       });
