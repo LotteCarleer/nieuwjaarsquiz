@@ -28,6 +28,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 </head>
 <body>
 <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<div id="amb" aria-hidden="true"></div>
 
 <!-- ======================= HOST: LOBBY ======================= -->
 <style>
@@ -224,6 +225,39 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 #musicMsg{font-family:var(--deco);font-size:clamp(20px,2.2vw,30px);color:var(--gold2);margin:14px 0 0}
 </style>
 
+<style>
+#amb{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#amb span{position:absolute;bottom:-80px;color:var(--gold);opacity:.16;animation:drift linear infinite;will-change:transform}
+#amb.amb-emoji span,#amb.amb-fotos2 span{opacity:.22}
+#amb.amb-finale span{color:var(--gold2);opacity:.28}
+@keyframes drift{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(-100vh - 160px)) rotate(var(--r))}}
+#sQ.spot::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at var(--sx,30%) 40%,rgba(243,214,138,.16) 0,transparent 28%);animation:spot 9s ease-in-out infinite alternate}
+@property --sx{syntax:'<percentage>';inherits:false;initial-value:30%}
+@keyframes spot{0%{--sx:15%}50%{--sx:80%}100%{--sx:40%}}
+.av.wait{animation:think 1.6s ease-in-out infinite}
+.av.wait:nth-child(2n){animation-delay:-.5s}.av.wait:nth-child(3n){animation-delay:-1s}
+@keyframes think{50%{transform:translateY(-6px) rotate(-6deg)}}
+.opt.hl{background:var(--gold2);color:var(--pink);border-color:var(--gold2);transform:scale(1.04);transition:none}
+.opt.hl i{color:var(--pink)}
+.rolling .opt{animation:none;transition:none}
+.slot{display:grid;place-items:center;overflow:hidden;background:var(--gold);font-family:var(--disp);font-size:64px;font-weight:900;color:var(--pink)}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot.flip{animation:slotf .12s ease-out}
+@keyframes slotf{from{transform:translateY(-14%) rotate(-3deg);filter:blur(3px)}}
+.fun{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.badge{display:grid;grid-template-columns:auto auto;column-gap:12px;align-items:center;text-align:left;background:var(--paper);color:var(--pink);border-radius:12px;padding:10px 20px;animation:up .6s cubic-bezier(.2,1.4,.4,1) .4s both}
+.badge.slow{animation-delay:.7s;transform:rotate(1deg)}.badge.fast{transform:rotate(-1deg)}
+.badge span{grid-row:span 3;font-size:40px}
+.badge small{font-family:var(--deco);font-size:16px}
+.badge b{font-family:var(--disp);font-size:28px;line-height:1.1}
+.badge em{font-style:normal;font-size:15px;opacity:.7}
+.react{position:fixed;bottom:70px;z-index:35;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:rise 3.3s cubic-bezier(.3,.6,.4,1) forwards}
+.react span{font-size:clamp(44px,5vw,72px);line-height:1}
+.react small{background:var(--paper);color:var(--pink);border-radius:999px;padding:1px 10px;font-weight:700;font-size:14px;margin-top:2px}
+@keyframes rise{0%{transform:translate(-50%,40px) scale(.4);opacity:0}12%{transform:translate(-50%,0) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-60vh) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){#amb{display:none}}
+</style>
+
 <!-- ======================= HOST: TUSSENSCHERM ======================= -->
 <style>
 #sTus{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
@@ -240,6 +274,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
   <p id="tusS"></p>
   <div class="tdots" id="tusDots"></div>
   <p id="tusN"></p>
+  <div class="fun" id="tusFun"></div>
 </section>
 
 <!-- ======================= HOST: FINALE ======================= -->
@@ -604,8 +639,20 @@ const Host=(()=>{
     catch(e){$('musicMsg').textContent='Klik op "Speel opnieuw" om het fragment te starten.'}
   }
   $('bMusic').onclick=()=>{const c=cur();if(c.q&&c.r.music)playSong(c.q)};
+  let lastAng=null;
+  function sweep(){const h=$('clockSm').querySelector('.hand');if(!h)return;const to=h.style.transform;const m=/rotate\(([-\d.]+)deg\)/.exec(to);const ang=m?+m[1]:0;
+    if(lastAng!==null&&lastAng!==ang){const from=lastAng>ang?lastAng-360:lastAng;h.style.transition='none';h.style.transform=`rotate(${from}deg)`;void h.getBoundingClientRect();h.style.transition='';requestAnimationFrame(()=>{h.style.transform=`rotate(${ang}deg)`});setTimeout(()=>{beep(880,.06);setTimeout(()=>beep(660,.08),180)},500)}
+    lastAng=ang}
+  /* ---------- sfeer per ronde ---------- */
+  const AMB={wereld:['✈','✦','✈','○'],emoji:['🍿','🎬','⭐','🎞️'],echt:['?','!','?','‽'],wie:['?','✦'],muziek:['♪','♫','♩','♬'],ons:['♥','✦','☺'],teken:['✎','✏','〰','✦'],foto:['◻','✦'],fotos2:['◻','✦','★'],finale:['○','○','◦','○']};
+  let ambId=null;
+  function ambient(id){
+    if(id===ambId)return;ambId=id;const box=$('amb');box.className=id?'amb-'+id:'';
+    const g=AMB[id];if(!g||matchMedia('(prefers-reduced-motion:reduce)').matches){box.innerHTML='';return}
+    box.innerHTML=Array.from({length:22},(_,i)=>{const sz=id==='finale'?8+Math.random()*26:18+Math.random()*40;return `<span style="left:${Math.random()*100}%;font-size:${sz}px;animation-duration:${14+Math.random()*16}s;animation-delay:-${Math.random()*30}s;--r:${Math.random()*80-40}deg">${g[i%g.length]}</span>`}).join('');
+  }
   function render(){
-    const R=build(),c=cur();stopTimer();stopSong();
+    const R=build(),c=cur();ambient(c.r&&(c.ph==='q'||c.ph==='tus'||c.ph==='round')?c.r.id:null);$('sQ').classList.toggle('spot',!!(c.r&&c.r.id==='wie'&&c.ph==='q'));stopTimer();stopSong();
     $('bMusic').classList.toggle('hide',!((c.ph==='q'||c.ph==='rev')&&c.r&&c.r.music));
     $('bPrev').disabled=H.pos===0;
     $('bHint').classList.toggle('hide',!(c.ph==='q'&&(c.r.kind==='clue'||c.r.kind==='photo')));
@@ -622,11 +669,11 @@ const Host=(()=>{
       $('clockBig').innerHTML=clockSVG(R);
       $('prog').innerHTML=R.map((r,i)=>`<li style="animation-delay:${i*.08}s"><span>${ROMAN[hourOf(i,R.length)]}</span>${esc(r.name)}</li>`).join('');}
     if(c.ph==='round'){show('sRound');
-      $('clockSm').innerHTML=clockSVG(R,c.ri);
+      $('clockSm').innerHTML=clockSVG(R,c.ri);sweep();
       $('rHour').textContent=`Ronde ${c.ri+1} van ${R.length} · ${ROMAN[hourOf(c.ri,R.length)]} uur`;
       $('rTitle').innerHTML=seg(c.r.name).map((ch,i)=>`<span class="ch" style="animation-delay:${.25+i*.04}s">${esc(ch)}</span>`).join('');$('rHow').textContent=c.r.how;}
     if(c.ph==='revintro'){show('sRound');
-      $('clockSm').innerHTML=clockSVG(R,R.length-1);
+      $('clockSm').innerHTML=clockSVG(R,R.length-1);sweep();
       $('rHour').textContent='Vijf voor twaalf';
       $('rTitle').textContent='De antwoorden';
       $('rHow').textContent='Het moment van de waarheid: we overlopen alle vragen en tonen wie wat antwoordde. De stand blijft geheim tot middernacht.';}
@@ -669,16 +716,44 @@ const Host=(()=>{
     const nC=r.kind==='clue'?(rev?q.clues.length:H.step+1):0;
     $('clues').innerHTML=r.kind==='clue'?q.clues.slice(0,nC).map((t,i)=>`<li><b>Hint ${i+1}</b>${esc(t)}</li>`).join(''):'';
     const A=H.ans[c.k]||{};
+    const rollable=rev&&(r.kind==='mc'||r.kind==='vote')&&Object.keys(A).length+1>0;
+    if(rollable&&roll.k!==c.k){roll.k=c.k;roll.done=false;setTimeout(()=>startRoll(c),450)}
+    const rolling=rollable&&roll.k===c.k&&!roll.done;
+    $('opts').classList.toggle('rolling',rolling);
     if(r.kind==='vote'){
       if(!rev){$('opts').innerHTML='';}
-      else{const t=tally(c.k),mx=Math.max(1,...Object.values(t.n));
-        $('opts').innerHTML=Object.keys(t.n).sort((a,b)=>t.n[b]-t.n[a]).map(p=>{const who=Object.keys(A).filter(x=>A[x].v===p).map(x=>esc((H.players[x]||{}).name||'?')).join(', ');return `<div class="opt${t.top.includes(p)?' right':''}"><i>${t.n[p]}</i><span>${face(H.players[p],'mini')}${esc(H.players[p].name)}</span><span class="who">gestemd door ${who}</span></div>`}).join('')||'';}
+      else{const t=tally(c.k);const order=Object.keys(t.n).sort((a,b)=>t.n[b]-t.n[a]);
+        $('opts').innerHTML=rolling?'':order.map(p=>{const who=Object.keys(A).filter(x=>A[x].v===p).map(x=>esc((H.players[x]||{}).name||'?')).join(', ');return `<div class="opt${t.top.includes(p)?' right':''}"><i>${t.n[p]}</i><span>${face(H.players[p],'mini')}${esc(H.players[p].name)}</span><span class="who">gestemd door ${who}</span></div>`}).join('');}
     }else
-    $('opts').innerHTML=r.kind==='mc'?q.o.map((o,i)=>{const who=rev?Object.keys(A).filter(p=>+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev?(i===q.a?' right':' dim'):''}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">${who}</span>`:''}</div>`}).join(''):'';
-    $('ansBox').classList.toggle('hide',!rev);
-    if(rev&&r.kind==='vote'){const t=tally(c.k).top;$('ansBox').className='ans vote';$('ansBox').innerHTML=`<small>Volgens de groep…</small><div class="wins">${t.map(p=>`<figure>${face(H.players[p],'big')||`<span class="big ini">${esc(initials(H.players[p].name))}</span>`}<figcaption>${esc(H.players[p].name)}</figcaption></figure>`).join('')||'<b>Niemand heeft gestemd</b>'}</div>`;if(question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
-    else if(rev){$('ansBox').className='ans';const x=q.x?`<small>${esc(q.x)}</small>`:'';$('ansBox').innerHTML=`<b>${esc(answerText(c))}</b>${x}`;if(!question.popped||question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35);sky.burst(innerWidth*.7,innerHeight*.3)}}
+    $('opts').innerHTML=r.kind==='mc'?q.o.map((o,i)=>{const who=rev&&!rolling?Object.keys(A).filter(p=>+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev&&!rolling?(i===q.a?' right':' dim'):''}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">${who}</span>`:''}</div>`}).join(''):'';
+    $('ansBox').classList.toggle('hide',!rev||(rolling&&r.kind==='mc'));
+    const boom=()=>{if(question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35,120);sky.burst(innerWidth*.7,innerHeight*.3,120)}};
+    if(rev&&r.kind==='vote'){const t=tally(c.k).top;$('ansBox').className='ans vote';
+      if(rolling){$('ansBox').innerHTML=`<small>En de meeste stemmen gaan naar…</small><div class="wins"><figure><span class="big slot" id="slot"></span><figcaption id="slotN">…</figcaption></figure></div>`}
+      else{$('ansBox').innerHTML=`<small>Volgens de groep…</small><div class="wins">${t.map(p=>`<figure>${face(H.players[p],'big')||`<span class="big ini">${esc(initials(H.players[p].name))}</span>`}<figcaption>${esc(H.players[p].name)}</figcaption></figure>`).join('')||'<b>Niemand heeft gestemd</b>'}</div>`;boom()}}
+    else if(rev&&!rolling){$('ansBox').className='ans';const x=q.x?`<small>${esc(q.x)}</small>`:'';$('ansBox').innerHTML=`<b>${esc(answerText(c))}</b>${x}`;boom()}
     wall();strip();
+  }
+  /* ---------- roulette bij het onthullen ---------- */
+  const roll={k:null,done:true,tok:0};
+  const ROLL=[70,70,75,80,90,100,115,135,160,195,240,300,380,480];
+  function startRoll(c){
+    const tok=++roll.tok;if(cur()!==c&&cur().k!==c.k)return;
+    const finish=()=>{if(tok!==roll.tok)return;roll.done=true;beep(990,.25);setTimeout(()=>beep(1320,.4),120);if(cur().k===c.k)question()};
+    if(c.r.kind==='mc'){
+      const rows=[...$('opts').children],n=rows.length;if(!n){finish();return}
+      let idx=((c.q.a-(ROLL.length-1))%n+n)%n,step=0;
+      const tick=()=>{if(tok!==roll.tok||cur().k!==c.k)return;rows.forEach((x,i)=>x.classList.toggle('hl',i===idx));beep(500+step*35,.05);
+        if(step>=ROLL.length-1){setTimeout(finish,500);return}const d=ROLL[step];step++;idx=(idx+1)%n;setTimeout(tick,d)};
+      tick();
+    }else{
+      const ps=Object.keys(H.players),t=tally(c.k).top;if(!ps.length||!t.length){finish();return}
+      const win=t[0];let step=0,k=Math.floor(Math.random()*ps.length);
+      const tick=()=>{if(tok!==roll.tok||cur().k!==c.k)return;const last=step>=ROLL.length-1;const pid=last?win:ps[(k++)%ps.length];const p=H.players[pid];
+        const sl=$('slot'),sn=$('slotN');if(sl){sl.innerHTML=p.img&&JPG.test(p.img)?`<img src="${p.img}" alt="">`:`<b>${esc(initials(p.name))}</b>`;sl.classList.remove('flip');void sl.offsetWidth;sl.classList.add('flip')}if(sn)sn.textContent=p.name;
+        beep(500+step*35,.05);if(last){setTimeout(finish,700);return}const d=ROLL[step];step++;setTimeout(tick,d)};
+      tick();
+    }
   }
   function wall(){
     const c=cur();const rev=c.ph==='rev'&&c.r.kind!=='mc'&&c.r.kind!=='vote';
@@ -703,7 +778,7 @@ const Host=(()=>{
     if(c.ph==='q')checkAll();
     if(strip.k!==c.k){strip.k=c.k;strip.seen=new Set(Object.keys(A))}
     const fresh=Object.keys(A).filter(p=>!strip.seen.has(p));fresh.forEach(p=>strip.seen.add(p));
-    $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':''}${fresh.includes(p)?' new':''}" data-p="${esc(p)}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
+    $('strip').innerHTML=`<span class="lab">${c.ph==='q'?`Geantwoord ${n}/${ids.length}`:''}</span>`+(c.ph==='q'?ids.map(p=>`<span class="av${A[p]?' in':' wait'}${fresh.includes(p)?' new':''}" data-p="${esc(p)}" title="${esc(H.players[p].name)}">${esc(initials(H.players[p].name))}</span>`).join(''):'');
     fresh.forEach(p=>{const el=$('strip').querySelector(`[data-p="${CSS.escape(p)}"]`);if(el){const r=el.getBoundingClientRect();sky.burst(r.left+r.width/2,r.top+r.height/2,40,'#f3d68a');beep(1180,.08)}});
   }
 
@@ -740,6 +815,9 @@ const Host=(()=>{
     $('tusS').textContent=nx&&nx.ph==='round'?`Einde van ${c.r.name}. Straks: ${nx.r.name}.`:nx&&nx.ph==='revintro'?'Dat was de laatste vraag!':why[1];
     const n=Object.keys(H.ans[c.k]||{}).length;
     $('tusN').textContent=`${n} ${n===1?'antwoord':'antwoorden'} binnen`;
+    const tm=Object.entries(H.ans[c.k]||{}).filter(([p,a])=>H.players[p]&&a.ms>0).sort((a,b)=>a[1].ms-b[1].ms);
+    const sec=ms=>(ms/1000).toLocaleString('nl-BE',{maximumFractionDigits:1})+' s';
+    $('tusFun').innerHTML=tm.length?`<div class="badge fast"><span>⚡</span><small>Snelste vinger</small><b>${esc(H.players[tm[0][0]].name)}</b><em>${sec(tm[0][1].ms)}</em></div>`+(tm.length>1?`<div class="badge slow"><span>🐢</span><small>Laatste druk op de knop</small><b>${esc(H.players[tm[tm.length-1][0]].name)}</b><em>${sec(tm[tm.length-1][1].ms)}</em></div>`:''):'';
     $('tusDots').innerHTML=Array.from({length:c.r.qs.length},(_,i)=>`<i class="${i<=c.qi?'on':''}"></i>`).join('');
   }
   $('bTimer').onclick=()=>{
@@ -780,6 +858,12 @@ const Host=(()=>{
     if(e.key==='h')$('bHint').click();if(e.key==='p')$('bTimer').click();
   });
 
+  /* ---------- zwevende reacties ---------- */
+  const REACT=['😂','🔥','😱','👏','🥂','😍'];
+  function floatName(name,x,e){
+    const d=document.createElement('div');d.className='react';d.style.left=Math.max(40,Math.min(innerWidth-40,x))+'px';d.style.setProperty('--dx',(Math.random()*80-40)+'px');
+    d.innerHTML=`<span>${esc(e)}</span><small>${esc(name)}</small>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3400);
+  }
   /* ---------- spelers via PeerJS ---------- */
   let peer=null;const conns=new Set();let lastS=null;
   function broadcast(m){for(const c of conns){try{if(c.open)c.send(m)}catch(e){}}}
@@ -813,6 +897,13 @@ const Host=(()=>{
   function handle(m,conn){
     if(!m||typeof m!=='object'||typeof m.pid!=='string')return;
     const pid=m.pid.slice(0,40),c=cur();let dirty=false;
+    if(m.t==='re'&&conn.pid===pid&&H.players[pid]){
+      const now=Date.now();if((conn.lastRe||0)>now-700)return;conn.lastRe=now;
+      if(c.ph==='q')return;
+      if(m.e==='fw'){const x=innerWidth*(.1+Math.random()*.8);sky.burst(x,innerHeight*(.15+Math.random()*.3),90);floatName(H.players[pid].name,x,'🎆');beep(700+Math.random()*400,.12)}
+      else if(REACT.includes(m.e))floatName(H.players[pid].name,innerWidth*(.08+Math.random()*.84),m.e);
+      return;
+    }
     if(m.t==='hello'){
       const name=String(m.name||'').trim().slice(0,20);if(!name)return;
       conn.pid=pid;
@@ -826,7 +917,7 @@ const Host=(()=>{
       let v=String(m.v==null?'':m.v);
       if(c.r.kind==='draw'){if(v.length>150000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v))return}else v=v.slice(0,60);
       const A=H.ans[c.k]||(H.ans[c.k]={});
-      if(!A[pid]){A[pid]={v,st:H.step};dirty=true;if(m.j&&H.jk[pid]===undefined)H.jk[pid]=c.k}
+      if(!A[pid]){A[pid]={v,st:H.step,ms:Math.max(0,Date.now()-qStart)};dirty=true;if(m.j&&H.jk[pid]===undefined)H.jk[pid]=c.k}
     }
     if(dirty){save();if(c.ph==='lobby')lobby()}
     refreshLive();if(cur().ph==='q')strip();
