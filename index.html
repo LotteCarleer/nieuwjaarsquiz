@@ -374,6 +374,10 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
     <h3>Muziekronde</h3>
     <p>De fragmenten komen van Deezer. Lukt het laden niet, speel het nummer dan zelf af. Deze lijst is enkel voor jou:</p>
     <ol id="songList" style="margin:0;padding-left:22px;color:var(--ink)"></ol>
+    <h3>Verbinding</h3>
+    <p>Lukt het verbinden niet, zelfs niet als iedereen op dezelfde wifi zit? Maak dan een gratis account op metered.ca. Ga in het dashboard naar TURN Server, kies "Add Credential" en daarna "Show ICE Servers Array". Plak die tekst hieronder en klik op Bewaar. Daarna verschijnt er een nieuwe QR-code: laat iedereen die opnieuw scannen.</p>
+    <textarea id="turnIn" rows="4" placeholder='[{"urls":"turn:...","username":"...","credential":"..."}]' style="width:100%;font:14px/1.4 ui-monospace,monospace;background:rgba(8,11,28,.6);color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:10px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button id="turnSave">Bewaar</button><button id="turnClear">Wis</button><span id="turnMsg" style="color:var(--mute);font-size:14px"></span></div>
     <h3>Nieuw spel</h3>
     <p>Wist alle spelers, antwoorden en punten en gaat terug naar het begin.</p>
     <button id="reset">Alles wissen</button>
@@ -521,6 +525,9 @@ const sky=Fireworks($('sky'),{v:.008});
 
 const mode='host';
 const PREFIX='laatsteronde-2026-';
+const BASE_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+function cleanIce(a){if(!Array.isArray(a))return[];return a.slice(0,8).map(x=>{if(!x||typeof x!=='object')return null;let u=Array.isArray(x.urls)?x.urls:[x.urls||x.url];u=u.filter(v=>typeof v==='string'&&/^(turns?|stun):[^\s]{3,200}$/.test(v)).slice(0,6);if(!u.length)return null;const o={urls:u};if(typeof x.username==='string')o.username=x.username.slice(0,200);if(typeof x.credential==='string')o.credential=x.credential.slice(0,300);return o}).filter(Boolean)}
+
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
 
 /* ================= GROOT SCHERM ================= */
@@ -847,6 +854,12 @@ const Host=(()=>{
   $('pfaces').addEventListener('change',async e=>{const pid=e.target.dataset.pid;const f=e.target.files[0];if(!pid||!f||!H.players[pid])return;const u=await square(f,280);if(!u)return;H.players[pid].img=u;H.players[pid].own=1;save();drawFaces();if(cur().ph==='lobby')lobby()});
   function square(file,n){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
   $('songList').innerHTML=(ROUNDS.find(r=>r.music)||{qs:[]}).qs.map(q=>`<li>${esc(q.artist)} – ${esc(q.song)}</li>`).join('');
+  $('turnIn').value=H.turn&&H.turn.length?JSON.stringify(H.turn):'';
+  function reopen(){try{peer&&peer.destroy()}catch(e){}conns.clear();joinBox();setTimeout(openPeer,800)}
+  $('turnSave').onclick=()=>{let a;try{a=cleanIce(JSON.parse($('turnIn').value))}catch(e){a=[]}
+    if(!a.length){$('turnMsg').textContent='Dat lijkt geen geldige lijst met servers.';return}
+    H.turn=a;save();$('turnMsg').textContent=`Bewaard (${a.length} server${a.length>1?'s':''}). Nieuwe QR-code staat klaar.`;reopen()};
+  $('turnClear').onclick=()=>{H.turn=[];save();$('turnIn').value='';$('turnMsg').textContent='Gewist.';reopen()};
   $('bSet').onclick=()=>{drawFaces();$('set').classList.remove('hide')};
   $('setClose').onclick=()=>{$('set').classList.add('hide');render()};
   let resetArm=false;
@@ -871,7 +884,7 @@ const Host=(()=>{
   function openPeer(){
     if(!window.Peer){setConn('Verbindingsbibliotheek niet geladen',false);return}
     setConn('Verbinden…',false);
-    try{peer=new Peer(PREFIX+H.code)}catch(e){setConn('Geen verbinding',false);return}
+    try{peer=new Peer(PREFIX+H.code,{config:{iceServers:BASE_ICE.concat(cleanIce(H.turn))}})}catch(e){setConn('Geen verbinding',false);return}
     peer.on('open',()=>setConn('Live · code '+H.code,true));
     peer.on('connection',c=>{
       conns.add(c);
@@ -925,7 +938,8 @@ const Host=(()=>{
   function joinBox(){
     $('code').textContent=H.code;
     const web=location.protocol.startsWith('http');
-    const url=web?location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/')+'speel/?code='+H.code:'speel/index.html?code='+H.code;
+    const tq=cleanIce(H.turn).length?'&t='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cleanIce(H.turn)))))):'';
+    const url=(web?location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/')+'speel/?code='+H.code:'speel/index.html?code='+H.code)+tq;
     $('joinUrl').textContent=web?(location.host+'/speel'):'speel/index.html';
     try{if(window.qrcode&&web){const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}else $('qr').classList.add('hide')}catch(e){$('qr').classList.add('hide')}
   }
