@@ -251,10 +251,10 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .badge small{font-family:var(--deco);font-size:16px}
 .badge b{font-family:var(--disp);font-size:28px;line-height:1.1}
 .badge em{font-style:normal;font-size:15px;opacity:.7}
-.react{position:fixed;bottom:70px;z-index:35;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:rise 3.3s cubic-bezier(.3,.6,.4,1) forwards}
+.react{position:fixed;bottom:70px;z-index:35;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:reactRise 3.3s cubic-bezier(.3,.6,.4,1) forwards}
 .react span{font-size:clamp(44px,5vw,72px);line-height:1}
 .react small{background:var(--paper);color:var(--pink);border-radius:999px;padding:1px 10px;font-weight:700;font-size:14px;margin-top:2px}
-@keyframes rise{0%{transform:translate(-50%,40px) scale(.4);opacity:0}12%{transform:translate(-50%,0) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-60vh) scale(.9);opacity:0}}
+@keyframes reactRise{0%{transform:translate(-50%,40px) scale(.4);opacity:0}12%{transform:translate(-50%,0) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-60vh) scale(.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){#amb{display:none}}
 </style>
 
@@ -436,14 +436,14 @@ const ROUNDS=[
  ]},
  {id:'muziek',name:'Muziekquiz',music:1,how:'Je hoort een fragment van een bekend nummer. Wie zingt dit? Kies de juiste artiest op je telefoon. Eén punt.',kind:'mc',qs:[
   {q:'Wie zingt dit?',song:'Dancing Queen',artist:'ABBA',o:['Boney M.','ABBA','Bee Gees','Blondie'],a:1,x:'Het nummer: Dancing Queen (1976)'},
-  {q:'Wie zingt dit?',song:'Alle kleuren',artist:'K3',o:['Spring','X!NK','K3','Samson & Gert'],a:2,x:'Het nummer: Alle kleuren (2000)'},
+  {q:'Wie zingt dit?',song:'Billie Jean',artist:'Michael Jackson',o:['Prince','Lionel Richie','Michael Jackson','Stevie Wonder'],a:2,x:'Het nummer: Billie Jean (1983)'},
   {q:'Wie zingt dit?',song:'Uptown Funk',artist:'Mark Ronson',o:['Pharrell Williams','Justin Timberlake','Jason Derulo','Mark Ronson & Bruno Mars'],a:3,x:'Het nummer: Uptown Funk (2014)'},
-  {q:'Wie zingt dit?',song:'Take On Me',artist:'a-ha',o:['a-ha','Duran Duran','Depeche Mode','Tears for Fears'],a:0,x:'Het nummer: Take On Me (1985)'},
+  {q:'Wie zingt dit?',song:'Africa',artist:'Toto',o:['Journey','Foreigner','Toto','Chicago'],a:2,x:'Het nummer: Africa (1982)'},
   {q:'Wie zingt dit?',song:'Are You With Me',artist:'Lost Frequencies',o:['Netsky','Kungs','Lost Frequencies','Robin Schulz'],a:2,x:'Het nummer: Are You With Me (2014), van een Brusselse dj'},
+  {q:'Wie zingt dit?',song:"Don't Stop Me Now",artist:'Queen',o:['Queen','The Rolling Stones','Elton John','David Bowie'],a:0,x:"Het nummer: Don't Stop Me Now (1978)"},
   {q:'Wie zingt dit?',song:'I Wanna Dance with Somebody',artist:'Whitney Houston',o:['Madonna','Whitney Houston','Cyndi Lauper','Mariah Carey'],a:1,x:'Het nummer: I Wanna Dance with Somebody (1987)'},
-  {q:'Wie zingt dit?',song:'Get Lucky',artist:'Daft Punk',o:['Justice','Calvin Harris','Daft Punk','The Chemical Brothers'],a:2,x:'Het nummer: Get Lucky (2013)'},
-  {q:'Wie zingt dit?',song:'Bad Romance',artist:'Lady Gaga',o:['Katy Perry','Rihanna','Kesha','Lady Gaga'],a:3,x:'Het nummer: Bad Romance (2009)'},
-  {q:'Wie zingt dit?',song:'Bohemian Rhapsody',artist:'Queen',o:['Queen','The Beatles','Pink Floyd','Led Zeppelin'],a:0,x:'Het nummer: Bohemian Rhapsody (1975)'},
+  {q:'Wie zingt dit?',song:'Get Lucky',artist:'Daft Punk',o:['Justice','Calvin Harris','Daft Punk','David Guetta'],a:2,x:'Het nummer: Get Lucky (2013)'},
+  {q:'Wie zingt dit?',song:'Feel Good Inc.',artist:'Gorillaz',o:['Blur','Arctic Monkeys','The Prodigy','Gorillaz'],a:3,x:'Het nummer: Feel Good Inc. (2005)'},
   {q:'Wie zingt dit?',song:'Levitating',artist:'Dua Lipa',o:['Rita Ora','Ava Max','Dua Lipa','Anne-Marie'],a:2,x:'Het nummer: Levitating (2020)'}
  ]},
  {id:'ons',name:'Wie van ons…?',how:'Stem op je telefoon op een van de spelers. Jezelf kiezen mag ook. Wie stemt zoals de meerderheid, krijgt een punt. Pas op het einde zien we wie de meeste stemmen kreeg…',kind:'vote',qs:[
