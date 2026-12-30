@@ -170,6 +170,7 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 </style>
 <section id="sQ" class="scr hide">
   <div class="qmeta"><span id="qRound"></span><span id="qNum"></span></div>
+  <div class="hotb hide" id="hotBox"></div>
   <h2 id="qText"></h2>
   <span id="qPts"></span>
   <div class="music hide" id="music">
@@ -256,6 +257,16 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 .react small{background:var(--paper);color:var(--pink);border-radius:999px;padding:1px 10px;font-weight:700;font-size:14px;margin-top:2px}
 @keyframes reactRise{0%{transform:translate(-50%,40px) scale(.4);opacity:0}12%{transform:translate(-50%,0) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-60vh) scale(.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){#amb{display:none}}
+</style>
+
+<style>
+.hotb{display:flex;align-items:center;gap:22px;align-self:flex-start}
+.hotb .hface{width:clamp(90px,10vw,130px);height:clamp(90px,10vw,130px);border-radius:50%;object-fit:cover;border:4px solid var(--hot2,#f08a3c);box-shadow:0 0 0 0 rgba(240,138,60,.6);animation:flame 1.4s ease-in-out infinite}
+.hotb .ini{display:grid;place-items:center;background:var(--gold);color:var(--pink);font-family:var(--disp);font-size:44px;font-weight:900}
+@keyframes flame{0%,100%{box-shadow:0 0 18px 4px rgba(240,138,60,.55),0 0 50px 10px rgba(224,179,79,.25)}50%{box-shadow:0 0 30px 10px rgba(255,120,40,.75),0 0 80px 24px rgba(224,179,79,.35)}}
+.hotb small{display:block;font-family:var(--deco);font-size:20px;color:#f6a96a}
+.hotb b{display:block;font-family:var(--disp);font-size:clamp(34px,4vw,56px);line-height:1}
+.hotb em{display:block;font-style:normal;color:var(--mute);margin-top:4px}
 </style>
 
 <!-- ======================= HOST: TUSSENSCHERM ======================= -->
@@ -363,11 +374,13 @@ canvas.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-i
 <div id="set" class="hide">
   <div class="pane">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Instellingen</h2><button id="setClose">Sluiten</button></div>
+    <div class="hide">
     <h3>Fotoronde</h3>
     <p>Kies foto's van de groep. Elke foto komt eerst wazig op het scherm en wordt scherper. Pas per foto de vraag aan en vul het antwoord in. De foto's blijven enkel in deze browser.</p>
     <label class="drop">Foto's kiezen<input type="file" id="pFiles" accept="image/*" multiple></label>
     <div class="photos" id="photos"></div>
     <datalist id="presets"><option value="Waar werd deze foto genomen?"><option value="In welke maand was dit?"><option value="Wie nam deze foto?"><option value="Wat gebeurde er net hierna?"><option value="Welk feest was dit?"><option value="Wie ontbreekt op deze foto?"></datalist>
+    </div>
     <h3>Foto's van de spelers</h3>
     <p>Een speler die niet meer meedoet, verwijder je met ✕, anders wacht de quiz op die speler. Deze foto verschijnt op het ticket en bij "Wie van ons…?" als iemand de meeste stemmen krijgt. Spelers kunnen ook zelf een foto kiezen bij het inchecken.</p>
     <div class="photos" id="pfaces"></div>
@@ -464,17 +477,17 @@ const ROUNDS=[
   {q:'Teken je goede voornemen voor 2027.'},
   {q:'Teken een eenhoorn die champagne drinkt.'}
  ]},
- {id:'foto',name:'De fotoronde',how:'Een foto van onszelf, eerst helemaal wazig. Hoe vroeger je juist antwoordt, hoe meer punten: 3, 2 of 1.',kind:'photo',qs:[]},
- {id:'fotos2',name:'Ons jaar in beeld',how:'Foto\'s uit ons jaar, met een vraag erbij. Kies het juiste antwoord op je telefoon. Eén punt.',kind:'mc',qs:[
-  {q:'Voorbeeldvraag 1: vraag bij deze foto volgt',img:DUMMY(1),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0},
-  {q:'Voorbeeldvraag 2: vraag bij deze foto volgt',img:DUMMY(2),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:1},
-  {q:'Voorbeeldvraag 3: vraag bij deze foto volgt',img:DUMMY(3),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:2},
-  {q:'Voorbeeldvraag 4: vraag bij deze foto volgt',img:DUMMY(4),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:3},
-  {q:'Voorbeeldvraag 5: vraag bij deze foto volgt',img:DUMMY(5),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0},
-  {q:'Voorbeeldvraag 6: vraag bij deze foto volgt',img:DUMMY(6),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:1},
-  {q:'Voorbeeldvraag 7: vraag bij deze foto volgt',img:DUMMY(7),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:2},
-  {q:'Voorbeeldvraag 8: vraag bij deze foto volgt',img:DUMMY(8),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:3},
-  {q:'Voorbeeldvraag 9: vraag bij deze foto volgt',img:DUMMY(9),o:['Antwoord A','Antwoord B','Antwoord C','Antwoord D'],a:0}
+ {id:'hot',name:'De hete stoel',how:'Bij elke vraag komt iemand anders in de hete stoel. Die persoon kiest eerlijk wat die zelf zou doen. Alle anderen raden wat die gekozen heeft. Juist geraden: 1 punt. Wie in de stoel zit, krijgt een punt voor de eerlijkheid.',kind:'hot',qs:[
+  {q:'Liever een week zonder gsm, of een week zonder douchen?',o:['Zonder gsm','Zonder douchen']},
+  {q:'Liever je ex tegenkomen op een date, of je mama tegenkomen op een fuif?',o:['Mijn ex op een date','Mijn mama op een fuif']},
+  {q:'Liever je zoekgeschiedenis op een groot scherm, of je laatste 20 berichten voorgelezen op een trouwfeest?',o:['Mijn zoekgeschiedenis','Mijn berichten']},
+  {q:'Liever nooit meer frieten, of nooit meer chocolade?',o:['Nooit meer frieten','Nooit meer chocolade']},
+  {q:'Liever een jaar single, of een jaar terug bij je ouders wonen?',o:['Een jaar single','Terug bij mijn ouders']},
+  {q:'Wat doe je op een eerste date: alles zelf betalen, of laten betalen?',o:['Zelf betalen','Laten betalen']},
+  {q:'Liever altijd 10 minuten te laat, of altijd een uur te vroeg?',o:['10 minuten te laat','Een uur te vroeg']},
+  {q:'Liever een dag door je baas, of een dag door je schoonmoeder gevolgd worden?',o:['Mijn baas','Mijn schoonmoeder']},
+  {q:'Liever kunnen vliegen, of onzichtbaar zijn?',o:['Vliegen','Onzichtbaar']},
+  {q:'Hoe word je morgen wakker: met een kater, of fris als een hoentje?',o:['Met een kater','Fris als een hoentje']}
  ]},
  {id:'finale',name:'De middernachtvraag',how:'Eén laatste vraag voor dubbele punten. Daarna overlopen we alle antwoorden en tellen we af naar 2027.',kind:'mc',pts:2,qs:[
   {q:'Welke paus voerde in 1582 de kalender in waardoor we vandaag op 1 januari nieuwjaar vieren?',o:['Gregorius XIII','Johannes XXIII','Leo X','Pius V'],a:0,x:'Daarom heet ze de gregoriaanse kalender.'}
@@ -559,6 +572,7 @@ const Host=(()=>{
     const f=qOf(k);if(!f)return false;const rec=H.ans[k][pid],{q,r}=f;
     if(r.kind==='mc')return +rec.v===q.a;
     if(r.kind==='vote')return tally(k).top.includes(rec.v);
+    if(r.kind==='hot'){const h=hotOf(k);if(!h)return false;if(pid===h)return true;const A=H.ans[k]||{};return !!A[h]&&rec.v===A[h].v}
     if(r.kind==='draw')return false;
     if(r.kind==='num'){if(r.mode==='jaar'&&num(rec.v)===q.val)return true;return closest(k).has(pid)}
     return match(rec.v,q.acc||[]);
@@ -580,6 +594,7 @@ const Host=(()=>{
     let p=1;
     if(r.kind==='mc')p=r.pts||1;
     else if(r.kind==='draw')p=2;
+    else if(r.kind==='hot')p=1;
     else if(r.kind==='clue')p=4-Math.min(rec.st||0,3);
     else if(r.kind==='photo')p=3-Math.min(rec.st||0,2);
     else if(r.kind==='num'){if(r.mode==='jaar')p=num(rec.v)===q.val?3:1;else p=2}
@@ -597,7 +612,7 @@ const Host=(()=>{
       s.q=String(c.r.kind==='clue'?'Wie of wat ben ik?':c.q.q).slice(0,300);
       if(c.q.o)s.o=c.q.o;
       if(c.r.kind==='vote'){const ps=Object.entries(H.players).sort((a,b)=>a[1].t-b[1].t);s.o=ps.map(x=>x[1].name);s.op=ps.map(x=>x[0])}
-      s.emoji=c.r.id==='emoji'?1:0;s.music=c.r.music?1:0;
+      s.emoji=c.r.id==='emoji'?1:0;s.music=c.r.music?1:0;if(c.r.kind==='hot'){const h=hotOf(c.k);if(h){s.hot=h;s.hn=H.players[h].name}}
     }
     if(c.ph==='rev'){
       s.ca=String(answerText(c)).slice(0,200);
@@ -651,15 +666,24 @@ const Host=(()=>{
     if(lastAng!==null&&lastAng!==ang){const from=lastAng>ang?lastAng-360:lastAng;h.style.transition='none';h.style.transform=`rotate(${from}deg)`;void h.getBoundingClientRect();h.style.transition='';requestAnimationFrame(()=>{h.style.transform=`rotate(${ang}deg)`});setTimeout(()=>{beep(880,.06);setTimeout(()=>beep(660,.08),180)},500)}
     lastAng=ang}
   /* ---------- sfeer per ronde ---------- */
-  const AMB={wereld:['✈','✦','✈','○'],emoji:['🍿','🎬','⭐','🎞️'],echt:['?','!','?','‽'],wie:['?','✦'],muziek:['♪','♫','♩','♬'],ons:['♥','✦','☺'],teken:['✎','✏','〰','✦'],foto:['◻','✦'],fotos2:['◻','✦','★'],finale:['○','○','◦','○']};
+  const AMB={wereld:['✈','✦','✈','○'],emoji:['🍿','🎬','⭐','🎞️'],echt:['?','!','?','‽'],wie:['?','✦'],muziek:['♪','♫','♩','♬'],ons:['♥','✦','☺'],teken:['✎','✏','〰','✦'],foto:['◻','✦'],fotos2:['◻','✦','★'],finale:['○','○','◦','○'],hot:['🔥','✦','🔥']};
   let ambId=null;
   function ambient(id){
     if(id===ambId)return;ambId=id;const box=$('amb');box.className=id?'amb-'+id:'';
     const g=AMB[id];if(!g||matchMedia('(prefers-reduced-motion:reduce)').matches){box.innerHTML='';return}
     box.innerHTML=Array.from({length:22},(_,i)=>{const sz=id==='finale'?8+Math.random()*26:18+Math.random()*40;return `<span style="left:${Math.random()*100}%;font-size:${sz}px;animation-duration:${14+Math.random()*16}s;animation-delay:-${Math.random()*30}s;--r:${Math.random()*80-40}deg">${g[i%g.length]}</span>`}).join('');
   }
+  function assignHot(c){
+    if(!c||c.ph!=='q'||!c.r||c.r.kind!=='hot')return;H.hot=H.hot||{};
+    if(H.hot[c.k]&&H.players[H.hot[c.k]])return;
+    const ps=Object.keys(H.players);if(!ps.length)return;
+    const cnt={};ps.forEach(p=>cnt[p]=0);Object.values(H.hot).forEach(p=>{if(p in cnt)cnt[p]++});
+    const min=Math.min(...ps.map(p=>cnt[p])),pool=ps.filter(p=>cnt[p]===min);
+    H.hot[c.k]=pool[Math.floor(Math.random()*pool.length)];save();
+  }
+  const hotOf=k=>H.hot&&H.hot[k]&&H.players[H.hot[k]]?H.hot[k]:null;
   function render(){
-    const R=build(),c=cur();ambient(c.r&&(c.ph==='q'||c.ph==='tus'||c.ph==='round')?c.r.id:null);$('sQ').classList.toggle('spot',!!(c.r&&c.r.id==='wie'&&c.ph==='q'));stopTimer();stopSong();
+    const R=build(),c=cur();assignHot(c);ambient(c.r&&(c.ph==='q'||c.ph==='tus'||c.ph==='round')?c.r.id:null);$('sQ').classList.toggle('spot',!!(c.r&&c.r.id==='wie'&&c.ph==='q'));stopTimer();stopSong();
     $('bMusic').classList.toggle('hide',!((c.ph==='q'||c.ph==='rev')&&c.r&&c.r.music));
     $('bPrev').disabled=H.pos===0;
     $('bHint').classList.toggle('hide',!(c.ph==='q'&&(c.r.kind==='clue'||c.r.kind==='photo')));
@@ -697,7 +721,8 @@ const Host=(()=>{
   function answerText(c){
     const {q,r}=c;if(r.kind==='mc')return q.o[q.a];
     if(r.kind==='vote'){const t=tally(c.k).top.map(p=>H.players[p].name);return t.length?t.join(' & '):'Niemand heeft gestemd'}
-    if(r.kind==='draw')return 'Tik op de beste tekening';if(r.kind==='num')return fmt(q.val);return q.ans||'Keur zelf de antwoorden';
+    if(r.kind==='draw')return 'Tik op de beste tekening';
+    if(r.kind==='hot'){const h=hotOf(c.k),A=H.ans[c.k]||{};if(!h)return 'Niemand in de stoel';return A[h]?`${H.players[h].name} koos: ${q.o[+A[h].v]}`:`${H.players[h].name} heeft niet gekozen`}if(r.kind==='num')return fmt(q.val);return q.ans||'Keur zelf de antwoorden';
   }
   function question(){
     const c=cur(),{q,r}=c,rev=c.ph==='rev';
@@ -711,6 +736,7 @@ const Host=(()=>{
     if(r.kind==='text')pl='1 punt';
     if(r.kind==='vote')pl='Stem mee met de meerderheid: 1 punt';
     if(r.kind==='draw')pl='Beste tekening: 2 punten';
+    if(r.kind==='hot')pl='Juist geraden: 1 punt';
     if(r.kind==='clue')pl=`Nu ${4-Math.min(H.step,3)} punten waard`;
     if(r.kind==='photo')pl=`Nu ${3-Math.min(H.step,2)} punten waard`;
     if(r.kind==='num')pl=r.mode==='jaar'?'Exact: 3 punten · dichtst bij: 1':'Dichtst bij: 2 punten';
@@ -723,17 +749,23 @@ const Host=(()=>{
     const nC=r.kind==='clue'?(rev?q.clues.length:H.step+1):0;
     $('clues').innerHTML=r.kind==='clue'?q.clues.slice(0,nC).map((t,i)=>`<li><b>Hint ${i+1}</b>${esc(t)}</li>`).join(''):'';
     const A=H.ans[c.k]||{};
-    const rollable=rev&&(r.kind==='mc'||r.kind==='vote')&&Object.keys(A).length+1>0;
+    const rollable=rev&&(r.kind==='mc'||r.kind==='vote'||r.kind==='hot');
     if(rollable&&roll.k!==c.k){roll.k=c.k;roll.done=false;setTimeout(()=>startRoll(c),450)}
     const rolling=rollable&&roll.k===c.k&&!roll.done;
     $('opts').classList.toggle('rolling',rolling);
+    const hb=$('hotBox');hb.classList.toggle('hide',r.kind!=='hot');
+    if(r.kind==='hot'){const h=hotOf(c.k),hp=h&&H.players[h];
+      hb.innerHTML=hp?`${face(hp,'hface')||`<span class="hface ini">${esc(initials(hp.name))}</span>`}<div><small>${rev?'Zat in de hete stoel':'In de hete stoel'}</small><b>${esc(hp.name)}</b><em>${rev?'':'Wat kiest '+esc(hp.name)+'?'}</em></div>`:'<div><b>Nog niemand ingecheckt</b></div>';
+      const hv=h&&A[h]?+A[h].v:-1;
+      $('opts').innerHTML=q.o.map((o,i)=>{const who=rev&&!rolling?Object.keys(A).filter(p=>p!==h&&+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev&&!rolling?(i===hv?' right':' dim'):''}"><i>${'AB'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">geraden door ${who}</span>`:''}</div>`}).join('');
+    }else
     if(r.kind==='vote'){
       if(!rev){$('opts').innerHTML='';}
       else{const t=tally(c.k);const order=Object.keys(t.n).sort((a,b)=>t.n[b]-t.n[a]);
         $('opts').innerHTML=rolling?'':order.map(p=>{const who=Object.keys(A).filter(x=>A[x].v===p).map(x=>esc((H.players[x]||{}).name||'?')).join(', ');return `<div class="opt${t.top.includes(p)?' right':''}"><i>${t.n[p]}</i><span>${face(H.players[p],'mini')}${esc(H.players[p].name)}</span><span class="who">gestemd door ${who}</span></div>`}).join('');}
     }else
     $('opts').innerHTML=r.kind==='mc'?q.o.map((o,i)=>{const who=rev&&!rolling?Object.keys(A).filter(p=>+A[p].v===i).map(p=>esc((H.players[p]||{}).name||'?')).join(', '):'';return `<div class="opt${rev&&!rolling?(i===q.a?' right':' dim'):''}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span>${who?`<span class="who">${who}</span>`:''}</div>`}).join(''):'';
-    $('ansBox').classList.toggle('hide',!rev||(rolling&&r.kind==='mc'));
+    $('ansBox').classList.toggle('hide',!rev||(rolling&&(r.kind==='mc'||r.kind==='hot')));
     const boom=()=>{if(question.popped!==c.k){question.popped=c.k;sky.burst(innerWidth*.3,innerHeight*.35,120);sky.burst(innerWidth*.7,innerHeight*.3,120)}};
     if(rev&&r.kind==='vote'){const t=tally(c.k).top;$('ansBox').className='ans vote';
       if(rolling){$('ansBox').innerHTML=`<small>En de meeste stemmen gaan naar…</small><div class="wins"><figure><span class="big slot" id="slot"></span><figcaption id="slotN">…</figcaption></figure></div>`}
@@ -747,9 +779,10 @@ const Host=(()=>{
   function startRoll(c){
     const tok=++roll.tok;if(cur()!==c&&cur().k!==c.k)return;
     const finish=()=>{if(tok!==roll.tok)return;roll.done=true;beep(990,.25);setTimeout(()=>beep(1320,.4),120);if(cur().k===c.k)question()};
-    if(c.r.kind==='mc'){
+    if(c.r.kind==='mc'||c.r.kind==='hot'){
       const rows=[...$('opts').children],n=rows.length;if(!n){finish();return}
-      let idx=((c.q.a-(ROLL.length-1))%n+n)%n,step=0;
+      let target=c.q.a;if(c.r.kind==='hot'){const h=hotOf(c.k),A=H.ans[c.k]||{};if(!h||!A[h]){finish();return}target=+A[h].v}
+      let idx=((target-(ROLL.length-1))%n+n)%n,step=0;
       const tick=()=>{if(tok!==roll.tok||cur().k!==c.k)return;rows.forEach((x,i)=>x.classList.toggle('hl',i===idx));beep(500+step*35,.05);
         if(step>=ROLL.length-1){setTimeout(finish,500);return}const d=ROLL[step];step++;idx=(idx+1)%n;setTimeout(tick,d)};
       tick();
@@ -763,7 +796,7 @@ const Host=(()=>{
     }
   }
   function wall(){
-    const c=cur();const rev=c.ph==='rev'&&c.r.kind!=='mc'&&c.r.kind!=='vote';
+    const c=cur();const rev=c.ph==='rev'&&c.r.kind!=='mc'&&c.r.kind!=='vote'&&c.r.kind!=='hot';
     $('wallHint').classList.toggle('hide',!(rev&&c.r.kind!=='num'));
     $('wallHint').textContent=c.r.kind==='draw'?'Tik op je favoriete tekening (of meerdere): 2 punten.':'Tik op een antwoord om het goed of fout te keuren.';
     $('wall').classList.toggle('gal',c.r.kind==='draw');
